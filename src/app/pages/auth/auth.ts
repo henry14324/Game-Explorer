@@ -1,5 +1,9 @@
 import { NgModule, Component,inject,signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {Router} from '@angular/router';
+import { passwordsMatch } from '../../shared/validators/password-match';
+import { usernameAvailable } from '../../shared/validators/username-available';
+import { AuthService } from '../../core/services/auth.service';
 
 type Mode = 'login' | 'register';
 
@@ -12,24 +16,60 @@ type Mode = 'login' | 'register';
 })
 export class Auth {
   private fb = inject(FormBuilder);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
   protected mode = signal<Mode>('login');
   protected visiblePasswords = signal<Record<string, boolean>>({});
+  protected formError = signal<string | null>(null);
+  protected submitting = signal(false);
 
   protected loginForm = this.fb.nonNullable.group({
     username: ['', [Validators.required]],
     password: ['', [Validators.required]]
   });
 
-  protected registerForm = this.fb.nonNullable.group({
-    username: ['', [Validators.required]],
+  protected registerForm = this.fb.nonNullable.group(
+    {
+    username: ['', [Validators.required, usernameAvailable(name => this.auth.usernameTaken(name))]],
     firstname: ['', [Validators.required]],
     lastname: ['',[]],
     password: ['', [Validators.required, Validators.minLength(8)]],
-    retypepass: ['', [Validators.required, Validators.minLength(8)]] //matches first passwords
-  });
+    retypepass: ['', [Validators.required]]
+    },
+    {validators: passwordsMatch}
+  );
+
+  private readonly registerMessages: Record<string, Record<string, string>> = {
+    username: { 
+      required: 'Username is required.',
+      usernameTaken: 'That username is already taken.',
+    },
+    firstname: { required: 'First name is required.' },
+    password: {
+      required: 'Password is required.',
+      minlength: 'Password must be at least 8 characters.',
+    },
+    retypepass: { required: 'Please confirm your password.' },
+  };
+
+  protected errorFor(name: string): string | null {
+    const control = this.registerForm.get(name);
+    if (!control?.touched) return null;
+
+    if (control.errors) {
+      const key = Object.keys(control.errors)[0];
+      return this.registerMessages[name]?.[key] ?? 'This value is not valid.';
+    }
+
+    if (name === 'retypepass' && this.registerForm.hasError('passwordMismatch')) {
+      return 'Passwords do not match.';
+    }
+    return null;
+  }
 
   setMode(mode : Mode) {
+    this.formError.set(null);
     this.mode.set(mode);
   }
 
@@ -41,21 +81,48 @@ export class Auth {
     this.visiblePasswords.update(current => ({ ...current, [id]: !current[id] }));
   }
 
-  submitLogin() {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-    console.log('Login submitted for ', this.loginForm.getRawValue().username)
+  private goToLanding() {
+    return this.router.navigateByUrl('/landing', {replaceUrl: true});
   }
 
-  submitRegister() {
-    if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched();
-      return;
+  async submitLogin() {
+    if (this.loginForm.invalid || this.submitting()) return;
+    this.formError.set(null);
+    this.submitting.set(true);
+    try {
+      const {username, password} = this.loginForm.getRawValue();
+      const result = await this.auth.login(username, password);
+      if (!result.ok) {
+        this.formError.set(result.error ?? 'Login failed.');
+        return;
+      }
+      console.log('Login submitted for ', this.loginForm.getRawValue().username)
+      await this.goToLanding();
+    } finally {
+      this.submitting.set(false);
     }
-    console.log('Register submitted for ', this.registerForm.getRawValue().username)
+
+    
   }
 
+  async submitRegister() {
+    if (this.registerForm.invalid || this.submitting()) return;
+    this.formError.set(null);
+    this.submitting.set(true);
+
+    try {
+      const {username, firstname, lastname, password} = this.registerForm.getRawValue();
+      const result = await this.auth.register({username, firstname, lastname, password});
+      if (!result.ok) {
+        this.formError.set(result.error ?? 'Registration failed.');
+        return;
+      }
+      console.log('Register submitted for ', this.registerForm.getRawValue().username)
+      await this.goToLanding();
+    } finally {
+      this.submitting.set(false);
+    }
+    
+  }
 
 }

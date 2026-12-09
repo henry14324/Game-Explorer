@@ -100,9 +100,15 @@
                         </div>
                     </div>
 
+                    @if (formError()) {
+                        <p role="alert" class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+                            {{ formError() }}
+                        </p>
+                    }
                     <button
                         type="submit"
-                        class="w-full rounded-md bg-primary-solid py-2 font-medium text-white transition hover:opacity-90">
+                        [disabled]="loginForm.invalid || submitting()"
+                        class="w-full rounded-md bg-primary-solid py-2 font-medium text-white transition enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
                         Log in
                     </button>
                     </form>
@@ -123,8 +129,13 @@
                         autocapitalize="off"
                         spellcheck="false"
                         placeholder="Enter your Username"
-                        class="w-full rounded-md border border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
+                        [attr.aria-invalid]="errorFor('username') ? 'true' : null"
+                        [attr.aria-describedby]="errorFor('username') ? 'register-username-error' : null"
+                        class="w-full rounded-md border aria-invalid:border-red-500 border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
                     </div>
+                    @if (errorFor('username'); as msg) {
+                        <p id="register-username-error" class="mt-1 text-sm text-red-700 dark:text-red-400">{{ msg }}</p>
+                    }
 
                     <div>
                         <label for="register-firstname" class="mb-1 block text-sm font-medium text-text-200">First name</label>
@@ -134,8 +145,13 @@
                         formControlName="firstname"
                         autocomplete="given-name"
                         placeholder="Enter your First name"
-                        class="w-full rounded-md border border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
+                        [attr.aria-invalid]="errorFor('firstname') ? 'true' : null"
+                        [attr.aria-describedby]="errorFor('firstname') ? 'register-firstname-error' : null"
+                        class="w-full rounded-md border aria-invalid:border-red-500 border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
                     </div>
+                    @if (errorFor('firstname'); as msg) {
+                        <p id="register-firstname-error" class="mt-1 text-sm text-red-700 dark:text-red-400">{{ msg }}</p>
+                    }
 
                     <div>
                         <label for="register-lastname" class="mb-1 block text-sm font-medium text-text-200">Last name</label>
@@ -145,8 +161,11 @@
                         formControlName="lastname"
                         autocomplete="family-name"
                         placeholder="Enter your Last name (Optional)"
-                        class="w-full rounded-md border border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
+                        class="w-full rounded-md border aria-invalid:border-red-500 border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
                     </div>
+                    @if (errorFor('lastname'); as msg) {
+                        <p id="register-lastname-error" class="mt-1 text-sm text-red-700 dark:text-red-400">{{ msg }}</p>
+                    }
 
                     <div>
                         <label for="register-password" class="mb-1 block text-sm font-medium text-text-200">Password</label>
@@ -157,7 +176,9 @@
                             formControlName="password"
                             autocomplete="new-password"
                             placeholder="Enter your Password (min. 8 chars)"
-                            class="w-full rounded-md border border-bg-300 bg-bg-100 py-2 pl-3 pr-10 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
+                            [attr.aria-invalid]="errorFor('password') ? 'true' : null"
+                            [attr.aria-describedby]="errorFor('password') ? 'register-password-error' : null"
+                            class="w-full rounded-md border aria-invalid:border-red-500 border-bg-300 bg-bg-100 py-2 pl-3 pr-10 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
                         <button
                             type="button"
                             (click)="togglePassword('register-password')"
@@ -180,6 +201,9 @@
                         </button>
                         </div>
                     </div>
+                    @if (errorFor('password'); as msg) {
+                        <p id="register-password-error" class="mt-1 text-sm text-red-700 dark:text-red-400">{{ msg }}</p>
+                    }
 
                     <div>
                         <label for="register-retype-password" class="mb-1 block text-sm font-medium text-text-200">Confirm Password</label>
@@ -190,7 +214,9 @@
                             formControlName="retypepass"
                             autocomplete="new-password"
                             placeholder="Confirm your password"
-                            class="w-full rounded-md border border-bg-300 bg-bg-100 py-2 pl-3 pr-10 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
+                            [attr.aria-invalid]="errorFor('retypepass') ? 'true' : null"
+                            [attr.aria-describedby]="errorFor('retypepass') ? 'register-retypepass-error' : null"
+                            class="w-full rounded-md border aria-invalid:border-red-500 border-bg-300 bg-bg-100 py-2 pl-3 pr-10 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30" />
                         <button
                             type="button"
                             (click)="togglePassword('register-retype-password')"
@@ -213,15 +239,23 @@
                         </button>
                         </div>
                     </div>
-
+                    @if (errorFor('retypepass'); as msg) {
+                        <p id="register-retypepass-error" class="mt-1 text-sm text-red-700 dark:text-red-400">{{ msg }}</p>
+                    }
+                    @if (formError()) {
+                        <p role="alert" class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+                            {{ formError() }}
+                        </p>
+                    }
                     <button
                         type="submit"
-                        class="w-full rounded-md bg-primary-solid py-2 font-medium text-white transition hover:opacity-90">
+                        [disabled]="!registerForm.valid || submitting()"
+                        class="w-full rounded-md bg-primary-solid py-2 font-medium text-white transition enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
                         Register
                     </button>
                     </form>
                 </div>
-                }
+            }
             </div>
         </div>
     </section>
