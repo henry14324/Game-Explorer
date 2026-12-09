@@ -1,3 +1,108 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+@font-face {
+  font-family: 'Nyght Serif';
+  src: url('/fonts/NyghtSerif-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  /* LIGHT (default) */
+  --color-primary-100: #019b98;
+  --color-primary-200: #55ccc9;
+  --color-primary-300: #c1ffff;
+  --color-accent-100: #dd0025;
+  --color-accent-200: #ffbfab;
+  --color-text-100: #014e60;
+  --color-text-200: #3f7a8d;
+  --color-bg-100: #fbfbfb;
+  --color-bg-200: #f1f1f1;
+  --color-bg-300: #c8c8c8;
+
+  --color-primary-solid: #0d6e6e;
+
+  --font-display: 'Nyght Serif', Georgia, serif;
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  /* DARK */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-primary-100: #0d6e6e;
+    --color-primary-200: #4a9d9c;
+    --color-primary-300: #afffff;
+    --color-accent-100: #ff3d3d;
+    --color-accent-200: #ffe0c8;
+    --color-text-100: #ffffff;
+    --color-text-200: #e0e0e0;
+    --color-bg-100: #0d1f2d;
+    --color-bg-200: #1d2e3d;
+    --color-bg-300: #354656;
+  }
+
+  body {
+    background-color: var(--color-bg-200);
+    color: var(--color-text-100);
+  }
+}
+
+@property --mx1 { syntax: '<percentage>'; inherits: false; initial-value: 15%; }
+@property --my1 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+@property --mx2 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
+@property --my2 { syntax: '<percentage>'; inherits: false; initial-value: 25%; }
+@property --mx3 { syntax: '<percentage>'; inherits: false; initial-value: 70%; }
+@property --my3 { syntax: '<percentage>'; inherits: false; initial-value: 85%; }
+@property --mx4 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+@property --my4 { syntax: '<percentage>'; inherits: false; initial-value: 80%; }
+
+@layer components {
+  .auth-bg {
+    --auth-base: #dff3f2;
+    --auth-a: var(--color-primary-200);
+    --auth-b: color-mix(in srgb, var(--color-accent-100) 65%, transparent);
+    --auth-c: var(--color-accent-200);
+    --auth-d: color-mix(in srgb, var(--color-primary-100) 70%, transparent);
+
+    background-color: var(--auth-base);
+    background-image:
+      radial-gradient(55% 60% at var(--mx1) var(--my1), var(--auth-a), transparent),
+      radial-gradient(50% 55% at var(--mx2) var(--my2), var(--auth-b), transparent),
+      radial-gradient(60% 60% at var(--mx3) var(--my3), var(--auth-c), transparent),
+      radial-gradient(45% 50% at var(--mx4) var(--my4), var(--auth-d), transparent);
+    animation:
+      mesh-1 22s ease-in-out infinite alternate,
+      mesh-2 28s ease-in-out infinite alternate,
+      mesh-3 19s ease-in-out infinite alternate,
+      mesh-4 31s ease-in-out infinite alternate;
+  }
+
+  :root[data-theme='dark'] .auth-bg {
+    --auth-base: #0d1f2d;
+    --auth-a: var(--color-primary-solid);
+    --auth-b: var(--color-accent-100);
+    --auth-c: color-mix(in srgb, var(--color-accent-200) 55%, transparent);
+    --auth-d: var(--color-primary-solid);
+  }
+}
+
+@keyframes mesh-1 { to { --mx1: 65%; --my1: 70%; } }
+@keyframes mesh-2 { to { --mx2: 25%; --my2: 65%; } }
+@keyframes mesh-3 { to { --mx3: 20%; --my3: 15%; } }
+@keyframes mesh-4 { to { --mx4: 80%; --my4: 30%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-bg {
+    animation: none;
+  }
+}

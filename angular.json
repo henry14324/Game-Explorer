@@ -4,6 +4,7 @@
   "cli": {
     "packageManager": "npm"
   },
+  
   "newProjectRoot": "projects",
   "projects": {
     "game-app": {
@@ -25,6 +26,7 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/bricolage-grotesque/index.css",
               "src/styles.css"
             ]
           },
