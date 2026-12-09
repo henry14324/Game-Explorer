@@ -33,6 +33,7 @@ yarn-error.log
 testem.log
 /typings
 __screenshots__/
+/src/app/core/config/api.config.ts
 
 # System files
 .DS_Store
