@@ -94,6 +94,26 @@
     --auth-c: color-mix(in srgb, var(--color-accent-200) 55%, transparent);
     --auth-d: var(--color-primary-solid);
   }
+
+  /* This is a shared form control  */
+.field-control {
+  /* The @apply is directive to inline any exisiting util classes into our own custom css so this is useful for
+     when we need to write custom css (like to override the styles in a 3rd-party lib) but still want to work 
+     with the desgin tokens and use the same sytnax when we are used to in using HTML
+     Link for the info: https://tailwindcss.com/docs/functions-and-directives#apply-directive */
+  @apply w-full rounded-md border border-bg-300 bg-bg-100 px-3 py-2 text-text-100 outline-none focus:border-primary-100 focus:ring-2 focus:ring-primary-100/30 dark:focus:border-primary-200 dark:focus:ring-primary-200/30;
+}
+
+/* Filled button */
+.btn-primary {
+  @apply rounded-md bg-primary-solid px-4 py-2 font-medium text-white transition enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+/* Outlined button for secondary actions */
+.btn-outline {
+  @apply rounded-md border border-bg-300 bg-bg-100 px-4 py-2 text-sm font-medium text-text-100 transition enabled:hover:bg-bg-200 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
 }
 
 @keyframes mesh-1 { to { --mx1: 65%; --my1: 70%; } }
