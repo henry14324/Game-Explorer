@@ -12,7 +12,7 @@ export class App {
   protected readonly title = signal('game-app');
   private readonly rawgApi = inject(RawgApiService);
 
-  //used to test out rawg api
+  // used to test out rawg api
   // ngOnInit(): void {
   //   this.rawgApi.getGames().subscribe({
   //     next: (data) => console.log('RAWG response:', data),

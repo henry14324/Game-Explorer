@@ -1,0 +1,44 @@
+<!-- One ranked game row  it has the rank, thumbnail, details and the library button (repeated once per game on the page).
+     The title link stretches over the whole row, so the whole row is clickable. -->
+
+<article class="relative flex flex-col gap-4 rounded-lg border border-bg-300 bg-bg-100 p-3 shadow-sm transition hover:shadow-md focus-within:ring-2 focus-within:ring-primary-100 sm:flex-row sm:items-center sm:p-4">
+    <div class="flex items-center gap-4">
+        <span class="flex h-12 min-w-12 shrink-0 items-center justify-center rounded-full bg-primary-solid px-2 font-display text-2xl font-bold text-white">
+            1
+        </span>
+        <div class="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-bg-300 text-xs text-text-200 sm:h-28 sm:w-28">
+            Image
+        </div>
+    </div>
+
+    <div class="flex min-w-0 flex-1 flex-col gap-2">
+        <div>
+            <h2 class="text-xl font-bold text-text-100">
+                <a href="#" class="outline-none after:absolute after:inset-0 after:content-[''] hover:underline">Sample Game Title</a>
+            </h2>
+            <p class="mt-1 text-sm text-text-200">Released Mar 12, 2024 &middot; Action, Adventure</p>
+        </div>
+
+        <p class="text-sm text-text-100">Average player rating of 4.6 from 12,034 ratings.</p>
+
+        <ul class="flex flex-wrap gap-2" aria-label="Platforms">
+            <li class="rounded-full border border-bg-300 bg-bg-200 px-2.5 py-0.5 text-xs font-medium text-text-200">PC</li>
+            <li class="rounded-full border border-bg-300 bg-bg-200 px-2.5 py-0.5 text-xs font-medium text-text-200">PlayStation</li>
+            <li class="rounded-full border border-bg-300 bg-bg-200 px-2.5 py-0.5 text-xs font-medium text-text-200">Xbox</li>
+        </ul>
+    </div>
+
+    <div class="flex items-center justify-between gap-4 sm:w-44 sm:shrink-0 sm:flex-col sm:items-stretch">
+        <div class="flex items-center gap-3 sm:justify-center">
+            <p class="flex items-center gap-1 text-2xl font-bold text-text-100">
+                <svg class="h-6 w-6 text-accent-100" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                </svg>
+                4.6
+            </p>
+            <p class="rounded border border-bg-300 bg-bg-200 px-2 py-0.5 text-sm font-bold text-text-100">92</p>
+        </div>
+
+        <button type="button" class="btn-outline relative z-10">Add to library</button>
+    </div>
+</article>

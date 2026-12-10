@@ -1,0 +1,48 @@
+<!-- The filter bar at the top of the page, it has the time range (week, month, year, all time), genre, platform,
+     "New releases only" and a reset button. Options are sample text for now. -->
+
+<form aria-label="Filter top rated games" class="rounded-xl border border-bg-300 bg-bg-100 p-4 shadow-sm">
+    <div class="flex flex-wrap items-end gap-4">
+        <div class="w-full sm:w-56">
+            <label for="filter-range" class="mb-1 block text-sm font-medium text-text-200">Time range</label>
+            <select id="filter-range" class="field-control">
+                <option>Past week</option>
+                <option>Past month</option>
+                <option>Past year</option>
+                <option selected>All time</option>
+            </select>
+        </div>
+
+        <div class="w-full sm:w-48">
+            <label for="filter-genre" class="mb-1 block text-sm font-medium text-text-200">Genre</label>
+            <select id="filter-genre" class="field-control">
+                <option>All genres</option>
+                <option>Action</option>
+                <option>Adventure</option>
+                <option>RPG</option>
+            </select>
+        </div>
+
+        <div class="w-full sm:w-48">
+            <label for="filter-platform" class="mb-1 block text-sm font-medium text-text-200">Platform</label>
+            <select id="filter-platform" class="field-control">
+                <option>All platforms</option>
+                <option>PC</option>
+                <option>PlayStation</option>
+                <option>Xbox</option>
+                <option>Nintendo</option>
+            </select>
+        </div>
+
+        <label for="filter-new" class="flex items-center gap-2 pb-2">
+            <input id="filter-new" type="checkbox" class="h-4 w-4 accent-primary-solid" />
+            <span class="text-sm font-medium text-text-100">New releases only</span>
+        </label>
+
+        <button type="button" class="btn-outline sm:ml-auto">Reset filters</button>
+    </div>
+
+     <p class="mt-3 text-sm text-text-200">
+        New releases only covers the last year at most, so just the past week and past month are offered. Sorry API limitation. 
+     </p>
+</form>
