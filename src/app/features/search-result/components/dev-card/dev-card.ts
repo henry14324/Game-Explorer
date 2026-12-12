@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { RawgDeveloper } from '../../../../core/models/developer.model';
+import { RawgDeveloper } from '../../models/developer.model';
 
 @Component({
   imports: [],

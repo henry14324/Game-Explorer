@@ -10,7 +10,7 @@
 
   <div class="space-y-3">
     <h2 class="font-display text-lg font-bold text-text-100">Games</h2>
-
+    <app-game-filter class="mb-6 block" [(filters)] = "filters"/>
     @if (loading()) {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
         @for (_ of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track $index) {
@@ -23,7 +23,7 @@
           <app-game-card [game]="item" />
         } @empty {
           <p class="col-span-full rounded-lg border border-bg-300 bg-bg-100 p-6 text-center text-text-200">
-            No games found for "{{ queryService.getQuery() }}".
+            No games found for "{{ queryService.queryString() }}".
           </p>
         }
       </div>

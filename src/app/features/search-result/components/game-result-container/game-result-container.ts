@@ -5,9 +5,11 @@ import { GameCard } from '../../../../shared/game-card/game-card';
 import { finalize } from 'rxjs';
 import { SearchQuery } from '../../../../core/services/search-query';
 import { RawgGame, RawgGamesResponse } from '../../../../core/models/game.model';
+import { GameFilters } from '../game-filter/game-filter';
+import { GameFilterValues } from '../../models/filter.model';
 
 @Component({
-  imports: [GameCard],
+  imports: [GameCard, GameFilters],
   selector: 'app-game-result-container',
   styleUrl: './game-result-container.css',
   templateUrl: './game-result-container.html',
@@ -32,6 +34,21 @@ export class GameResultContainer {
     return Boolean(body.next) || this.page() < this.totalPages();
   });
 
+  readonly filters = signal<GameFilterValues>({
+    releaseYear: '',
+    genre: '',
+    platformId: '',
+  });
+  
+  constructor(){
+    effect(() => {
+      let currentPage = this.page();
+      let currentFilters = this.filters()
+
+      this.fetchPage(currentPage, currentFilters);
+    });
+  }
+
   nextPage(): void {
     if (this.hasNextPage() && !this.loading()) {
       this.page.update((p) => p + 1);
@@ -43,21 +60,31 @@ export class GameResultContainer {
       this.page.update((p) => p - 1);
     }
   }
-  
-  constructor(){
-    effect(() => {
-      let currentPage = this.page();
 
-      this.fetchPage(currentPage);
-    });
+  onFiltersChange(nextFilters: GameFilterValues): void {
+    this.filters.set(nextFilters);
+    this.page.set(1);
   }
 
-  private fetchPage(pageNumber: number): void {
+  private buildDateRange(releaseYear: string): string | undefined {
+    const trimmed = releaseYear.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+    return `${trimmed}-01-01,${trimmed}-12-31`;
+  }
+
+  private fetchPage(pageNumber: number, filters: GameFilterValues): void {
     this.loading.set(true);
     this.errorMessage.set(null);
 
     this.rawgApi
-      .searchGames(this.queryService.getQuery(), { page: pageNumber, pageSize: 10 })
+      .searchGames(this.queryService.queryString(), 
+      { page: pageNumber, 
+        pageSize: 10, 
+        dates: this.buildDateRange(filters.releaseYear),
+        genres: filters.genre,
+        platforms: filters.platformId})
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {

@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { RAWG_CONFIG } from '../config/api.config';
 import { RawgGamesResponse, SearchGamesOptions } from '../models/game.model';
-import { RawgDevelopersResponse, SearchDevelopersOptions } from '../models/developer.model';
+import { RawgDevelopersResponse, SearchDevelopersOptions } from '../../features/search-result/models/developer.model';
 
 @Service()
 export class RawgApiService {
@@ -31,6 +31,15 @@ export class RawgApiService {
     }
     if (options.searchExact !== undefined) {
       params = params.set('search_exact', String(options.searchExact));
+    }
+    if (options.dates) {
+      params = params.set('dates', options.dates);
+    }
+    if (options.genres) {
+      params = params.set('genres', options.genres);
+    }
+    if (options.platforms) {
+      params = params.set('platforms', options.platforms);
     }
 
     return this.http.get<RawgGamesResponse>(`${this.baseUrl}/games`, {

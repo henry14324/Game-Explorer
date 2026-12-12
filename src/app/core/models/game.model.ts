@@ -20,4 +20,7 @@ export interface SearchGamesOptions {
   pageSize?: number;
   searchPrecise?: boolean;
   searchExact?: boolean;
+  dates?: string;
+  genres?: string;
+  platforms?: string;
 }

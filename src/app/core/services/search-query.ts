@@ -1,13 +1,10 @@
-import { Service } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 @Service()
 export class SearchQuery {
-    private queryString = "";
+    queryString = signal("");
 
     setQuery(newQuery: string){
-        this.queryString = newQuery.trim();
-    }
-    getQuery(){
-        return this.queryString;
+        this.queryString.set(newQuery.trim());
     }
 }

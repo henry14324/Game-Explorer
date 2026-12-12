@@ -4,7 +4,7 @@ import { SearchQuery } from '../../../../core/services/search-query';
 import { HttpResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { DevCard } from '../dev-card/dev-card';
-import { RawgDeveloper, RawgDevelopersResponse } from '../../../../core/models/developer.model';
+import { RawgDeveloper, RawgDevelopersResponse } from '../../models/developer.model';
 
 @Component({
   imports: [DevCard],
@@ -38,7 +38,7 @@ export class DevResultContainer {
 
   constructor() {
     effect(() => {
-      const currentPage = this.page();
+      let currentPage = this.page();
       this.fetchPage(currentPage);
     });
   }
@@ -64,7 +64,7 @@ export class DevResultContainer {
     this.errorMessage.set(null);
 
     this.rawgApi
-      .searchDevelopers(this.queryService.getQuery(), { page: pageNumber, pageSize: 10 })
+      .searchDevelopers(this.queryService.queryString(), { page: pageNumber, pageSize: 10 })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {

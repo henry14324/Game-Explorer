@@ -1,0 +1,64 @@
+<div
+  class="flex flex-wrap items-end gap-3 rounded-lg border border-bg-300 bg-bg-100 p-4"
+  role="region"
+  aria-label="Filter games"
+>
+  <div class="min-w-36 flex-1">
+    <label for="filter-year" class="mb-1 block text-xs font-medium text-text-200">
+      Release Year
+    </label>
+    <select
+      id="filter-year"
+      class="field-control py-1.5 text-sm"
+      [value]="filters().releaseYear"
+      (change)="updateField('releaseYear', $any($event.target).value)"
+    >
+      <option value="">All Years</option>
+      @for (year of years; track year) {
+        <option [value]="year">{{ year }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="min-w-40 flex-1">
+    <label for="filter-genre" class="mb-1 block text-xs font-medium text-text-200">
+      Genre
+    </label>
+    <select
+      id="filter-genre"
+      class="field-control py-1.5 text-sm"
+      [value]="filters().genre"
+      (change)="updateField('genre', $any($event.target).value)"
+    >
+      <option value="">All Genres</option>
+      @for (genre of genres; track genre.value) {
+        <option [value]="genre.value">{{ genre.label }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="min-w-40 flex-1">
+    <label for="filter-platform" class="mb-1 block text-xs font-medium text-text-200">
+      Platform
+    </label>
+    <select
+      id="filter-platform"
+      class="field-control py-1.5 text-sm"
+      [value]="filters().platformId"
+      (change)="updateField('platformId', $any($event.target).value)"
+    >
+      <option value="">All Platforms</option>
+      @for (platform of platforms; track platform.value) {
+        <option [value]="platform.value">{{ platform.label }}</option>
+      }
+    </select>
+  </div>
+
+  <button
+    type="button"
+    class="btn-outline py-1.5"
+    (click)="resetFilters()"
+  >
+    Reset
+  </button>
+</div>
