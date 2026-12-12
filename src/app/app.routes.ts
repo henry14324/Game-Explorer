@@ -5,5 +5,6 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/auth/auth').then(m => m.Auth) },
   { path: 'landing', loadComponent: () => import('./features/landing/landing').then(m => m.Landing) },
   { path: 'top-rated', loadComponent: () => import('./features/top-rated/pages/top-rated-page/top-rated-page').then(m => m.TopRatedPage)},
+  { path: 'search-result' , loadComponent: () => import('./features/search-result/search-result').then(m=>m.SearchResult)},
   { path: '**', redirectTo: 'login' },
 ];

@@ -1,0 +1,35 @@
+<article
+  class="flex flex-col overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition hover:border-primary-100 dark:hover:border-primary-200"
+>
+  <button
+    type="button"
+    class="flex h-full w-full flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200"
+  >
+    <div class="relative aspect-video w-full shrink-0 overflow-hidden bg-bg-200">
+      @if (developer().image_background) {
+        <img
+          [src]="developer().image_background!"
+          [alt]="developer().name + ' featured game art'"
+          class="h-full w-full object-cover object-center"
+          loading="lazy"
+        />
+      } @else {
+        <div
+          class="flex h-full w-full items-center justify-center text-sm font-medium text-text-200"
+        >
+          No Preview Image
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-1 flex-col justify-between gap-2 p-4">
+      <h3 class="font-display text-lg font-bold leading-snug text-text-100 line-clamp-1">
+        {{ developer().name }}
+      </h3>
+
+      <p class="text-xs text-text-200">
+        Games: {{ developer().games_count }}
+      </p>
+    </div>
+  </button>
+</article>
