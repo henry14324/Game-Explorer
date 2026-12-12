@@ -1,0 +1,16 @@
+<form
+  role="search"
+  aria-label="Search games and developers"
+  class="ml-auto w-1/7 items-center gap-2 m-3"
+  (submit)="onSubmit($event, searchInput.value)"
+>
+  <label for="rawg-search-input" class="sr-only">Search query</label>
+
+  <input
+    #searchInput
+    id="rawg-search-input"
+    type="search"
+    placeholder="Search games or developers..."
+    class="field-control h-11 flex-1 py-2 text-sm"
+  />
+</form>
