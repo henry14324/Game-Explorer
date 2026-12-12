@@ -1,7 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { RAWG_CONFIG } from '../config/api.config';
+import { RawgGamesResponse, SearchGamesOptions } from '../models/game.model';
+import { RawgDevelopersResponse, SearchDevelopersOptions } from '../models/developer.model';
 
 @Service()
 export class RawgApiService {
@@ -12,5 +14,48 @@ export class RawgApiService {
   getGames(pageSize = 3): Observable<unknown> {
     const params = new HttpParams().set('page_size', pageSize);
     return this.http.get(`${this.baseUrl}/games`, { params });
+  }
+
+  searchGames(query: string, options: SearchGamesOptions = {},): Observable<HttpResponse<RawgGamesResponse>> {
+    let params = new HttpParams()
+      .set('search', query.trim());
+
+    if (options.page !== undefined) {
+      params = params.set('page', options.page.toString());
+    }
+    if (options.pageSize !== undefined) {
+      params = params.set('page_size', options.pageSize.toString());
+    }
+    if (options.searchPrecise !== undefined) {
+      params = params.set('search_precise', String(options.searchPrecise));
+    }
+    if (options.searchExact !== undefined) {
+      params = params.set('search_exact', String(options.searchExact));
+    }
+
+    return this.http.get<RawgGamesResponse>(`${this.baseUrl}/games`, {
+      params,
+      observe: 'response',
+    });
+  }
+
+  searchDevelopers(
+    query: string,
+    options: SearchDevelopersOptions = {},
+  ): Observable<HttpResponse<RawgDevelopersResponse>> {
+    let params = new HttpParams()
+      .set('search', query.trim());
+
+    if (options.page !== undefined) {
+      params = params.set('page', options.page.toString());
+    }
+    if (options.pageSize !== undefined) {
+      params = params.set('page_size', options.pageSize.toString());
+    }
+
+    return this.http.get<RawgDevelopersResponse>(`${this.baseUrl}/developers`, {
+      params,
+      observe: 'response',
+    });
   }
 }
