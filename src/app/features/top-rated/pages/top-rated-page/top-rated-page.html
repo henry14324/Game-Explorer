@@ -12,13 +12,18 @@
     <app-goty-banner class="mb-6 block" />
 
     <section aria-label="Rankings" class="rounded-xl border-2 border-bg-300 bg-bg-200 p-3 sm:px-4">
-        <ol class="space-y-3">
-            <li><app-game-rank-card /></li>
-            <li><app-game-rank-card /></li>
-            <li><app-game-rank-card /></li>
-        </ol>
+      <ol class="space-y-3">
+        @for (game of visibleGames(); track game.id; let i = $index) {
+           <li><app-game-rank-card [game]="game" [rank]="startRank() + i" /></li>
+        }
+      </ol>
 
-        <app-rankings-pagination class="mt-6 block" />
+      <app-rankings-pagination
+        class="mt-6 block"
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="onPageChange($event)"
+      />
     </section>
 
 </main>
