@@ -1,0 +1,186 @@
+<!--
+  App-wide nav bar
+
+  Sits above the router outlet in app.html.
+
+  Layout (large screens):
+    App name
+    Main links, including two dropdowns: Games and Profile
+    On the right the search bar and the profile circle together.
+
+  Layout (small screens):
+    A hamburger button replaces the links
+    The same links open as a stacked panel under the bar
+
+  Data:
+    Links come from the lists in app-nav.ts
+    A link with no path yet shows as a disabled "Soon" item
+-->
+<header class="relative border-b border-bg-300 bg-bg-100">
+    <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 lg:px-8">
+        <button
+            type="button"
+            class="rounded-md p-2 text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100 md:hidden"
+            aria-label="Toggle main menu"
+            aria-controls="primary-nav"
+            [attr.aria-expanded]="mobileOpen()"
+            (click)="toggleMobile()"
+        >
+            @if (mobileOpen()) {
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+            }
+            @else {
+                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                 </svg>
+            }
+        </button>
+
+        <a
+            routerLink="/landing"
+            class="rounded-md font-display text-2xl font-bold text-text-100 outline-none focus-visible:ring-2 focus-visible:ring-primary-100"
+        >
+            {{ appName }}
+        </a>
+
+        <nav 
+            id="primary-nav"
+            aria-label="Main"
+            class="absolute inset-x-0 top-full z-30 border-b border-bg-300 bg-bg-100 p-2 shadow-md md:static md:z-auto md:block md:flex-1 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+            [class.hidden]="!mobileOpen()"
+        >
+            <ul class="flex flex-col gap-1 md:flex-row md:items-center">
+                @for (link of topLinks; track link.label) {
+                    <li>
+                        @if (link.path) {
+                            <a
+                                [routerLink]="link.path"
+                                routerLinkActive="bg-bg-200 font-bold"
+                                ariaCurrentWhenActive="page"
+                                [routerLinkActiveOptions]="{ exact: true }"
+                                class="flex w-full items-center rounded-md px-3 py-2 text-sm font-medium text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100 md:w-auto"
+                            >
+                                {{ link.label }}
+                            </a>
+                        }
+                        @else {
+                            <span
+                                aria-disabled="true"
+                                class="flex w-full cursor-not-allowed items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-200 opacity-60 md:w-auto"
+                            >
+                                {{ link.label }}
+                                <span class="rounded-full border border-bg-300 px-1.5 text-xs">Soon</span>
+                            </span>
+                        }
+                    </li>
+                }
+
+                <!-- Dropdown menu groups (e.g., Games, Profile) -->
+                @for (group of groups; track group.id) {
+                    <li class="relative" routerLinkActive="[&>button]:bg-bg-200 [&>button]:font-bold">
+                        <button
+                            type="button"
+                            class="flex w-full items-center justify-between gap-1 rounded-md px-3 py-2 text-sm font-medium text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100 md:w-auto"
+                            [attr.aria-controls]="'nav-' + group.id + '-menu'"
+                            [attr.aria-expanded]="openMenu() === group.id"
+                            (click)="toggleMenu(group.id)"
+                        >
+                            {{ group.label }}
+                            <svg
+                                class="h-4 w-4 transition-transform"
+                                [class.rotate-180]="openMenu() === group.id"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </button>
+
+                        <!-- this is hidden with a class (not removed ) so the Games button can still light up when one of its pages is open. -->
+                         <ul
+                            [id]="'nav-' + group.id + '-menu'"
+                            class="mt-1 ml-3 space-y-1 border-l border-bg-300 pl-2 md:absolute md:top-full md:left-0 md:z-30 md:ml-0 md:w-48 md:rounded-lg md:border md:bg-bg-100 md:p-1 md:shadow-lg"
+                            [class.hidden]="openMenu() !== group.id"
+                        >
+                            @for (link of group.links; track link.label) {
+                                <li>
+                                    @if (link.path) {
+                                        <a
+                                            [routerLink]="link.path"
+                                            routerLinkActive="bg-bg-200 font-bold"
+                                            ariaCurrentWhenActive="page"
+                                            class="block rounded-md px-3 py-2 text-sm text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100"
+                                        >
+                                            {{ link.label }}
+                                        </a>
+                                    }
+                                    @else {
+                                        <span
+                                            aria-disabled="true"
+                                            class="flex cursor-not-allowed items-center justify-between gap-2 rounded-md px-3 py-2 text-sm text-text-200 opacity-60"
+                                        >
+                                            {{ link.label }}
+                                            <span class="rounded-full border border-bg-300 px-1.5 text-xs">Soon</span>
+                                        </span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <!-- Search and profile are together on the right -->
+        <div class="ml-auto flex items-center gap-2">
+            <button
+                type="button"
+                class="rounded-md p-2 text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100 lg:hidden"
+                aria-label="Toggle search"
+                aria-controls="nav-search"
+                [attr.aria-expanded]="searchOpen()"
+                (click)="toggleSearch()"
+            >
+                @if (searchOpen()) {
+                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                     </svg>
+                }
+                @else {
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M20 20l-3.5-3.5" />
+                    </svg>
+                }
+            </button>
+
+            <!-- Below lg this is a full width row under the bar. From lg up it sits inline, like the store search on Steam.
+                 The search bar component does the real work: it saves the term and goes to the search result page. -->
+            <div 
+                id="nav-search"
+                class="absolute inset-x-0 top-full z-30 border-b border-bg-300 bg-bg-100 p-3 shadow-md lg:static lg:z-auto lg:block lg:w-72 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none xl:w-80"
+                [class.hidden]="!searchOpen()"
+            >
+                 <app-search-bar class="block" (searched)="closeAll()" />
+            </div>
+
+            <!-- This the profile from the sketch. It is not a link yet bc there is no profile route.
+                 Once we get one, we should change this span to an <a routerLink="/profile" aria-label="Your profile"> -->
+            <span 
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-bg-300 bg-bg-200 text-text-200"
+                aria-hidden="true"
+            >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+                </svg>
+            </span>
+        </div>
+    </div>
+</header>

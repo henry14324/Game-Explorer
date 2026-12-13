@@ -1,11 +1,12 @@
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter, single } from 'rxjs';
+import { every, filter, single } from 'rxjs';
+import { SearchBar } from '../search-bar/search-bar';
 import { MenuName, NavGroup, NavLink } from './models/nav-menu';
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, SearchBar],
   selector: 'app-nav',
   styleUrl: './app-nav.css',
   templateUrl: './app-nav.html',
@@ -45,6 +46,46 @@ export class AppNav {
     ];
 
     protected readonly mobileOpen = signal(false);
+    protected readonly searchOpen = signal(false);
     protected readonly openMenu = signal<MenuName | null>(null);
+
+    constructor() {
+        // whenever the route chnages, close the menus so they never stay open on the next page
+        inject(Router)
+            .events.pipe(
+                filter((event) => event instanceof NavigationEnd), 
+                takeUntilDestroyed(),
+            )
+            .subscribe(() => this.closeAll());
+    }
+
+
+    protected toggleMobile(): void {
+        this.mobileOpen.update((open) => !open);
+        this.searchOpen.set(false);
+        this.openMenu.set(null);
+    }
+
+    protected toggleSearch(): void {
+        this.searchOpen.update((open) => !open);
+        this.mobileOpen.set(false);
+        this.openMenu.set(null);
+  }
+
+    protected toggleMenu(menu: MenuName): void {
+        this.openMenu.update((current) => (current === menu ? null : menu));
+    }
+
+    protected closeAll(): void {
+        this.mobileOpen.set(false);
+        this.searchOpen.set(false);
+        this.openMenu.set(null);
+    }
+
+    protected onDocumentClick(event: MouseEvent): void {
+        if (!this.host.nativeElement.contains(event.target as Node)) {
+            this.closeAll();
+        }
+    }
 }
 

@@ -1,16 +1,31 @@
 <form
   role="search"
   aria-label="Search games and developers"
-  class="ml-auto w-1/7 items-center gap-2 m-3"
+  /* class="ml-auto w-1/7 items-center gap-2 m-3" */
+  class="flex w-full"
   (submit)="onSubmit($event, searchInput.value)"
 >
-  <label for="rawg-search-input" class="sr-only">Search query</label>
+  <!-- <label for="rawg-search-input" class="sr-only">Search query</label> -->
 
   <input
     #searchInput
-    id="rawg-search-input"
+    /* id="rawg-search-input" */
     type="search"
+    name="q"
+    autocomplete="off"
+    aria-label="Search query"
     placeholder="Search games or developers..."
-    class="field-control h-11 flex-1 py-2 text-sm"
+    class="field-control h-10 min-w-0 flex-1 rounded-r-none border-r-0 py-2 text-sm"
   />
+
+  <button
+    type="submit"
+    aria-label="Search"
+    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-r-md bg-primary-solid text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary-100"
+  >
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+  </button>
 </form>
