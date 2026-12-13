@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import { passwordsMatch } from '../../shared/validators/password-match';
 import { usernameAvailable } from '../../shared/validators/username-available';
 import { AuthService } from '../../core/services/auth.service';
+import { UserSessionService } from '../../core/services/user-session.service';
 
 type Mode = 'login' | 'register';
 
@@ -18,6 +19,7 @@ export class Auth {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private session = inject(UserSessionService);
 
   protected mode = signal<Mode>('login');
   protected visiblePasswords = signal<Record<string, boolean>>({});
@@ -91,7 +93,7 @@ export class Auth {
     this.submitting.set(true);
     try {
       const {username, password} = this.loginForm.getRawValue();
-      const result = await this.auth.login(username, password);
+      const result = await this.session.login(username, password);
       if (!result.ok) {
         this.formError.set(result.error ?? 'Login failed.');
         return;
@@ -112,7 +114,7 @@ export class Auth {
 
     try {
       const {username, firstname, lastname, password} = this.registerForm.getRawValue();
-      const result = await this.auth.register({username, firstname, lastname, password});
+      const result = await this.session.register({username, firstname, lastname, password});
       if (!result.ok) {
         this.formError.set(result.error ?? 'Registration failed.');
         return;

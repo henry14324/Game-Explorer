@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import * as bcrypt from 'bcryptjs';
 
 export interface StoredUser {
@@ -20,10 +20,12 @@ export interface AuthResult {
   error?: string;
 }
 
-const USERS_KEY = 'playerdex_users';
 
-@Injectable({ providedIn: 'root' })
+const USERS_KEY = 'gameexplorer_users';
+
+@Service()
 export class AuthService {
+    
     usernameTaken(username : string): boolean {
         const key = this.normalize(username);
         return this.readUsers().some(u => this.normalize(u.username) === key);
@@ -55,8 +57,14 @@ export class AuthService {
             : { ok: false, error: 'Could not save user' };
     }
 
+    getProfile(username: string): { username: string; firstname: string; lastname: string } | null {
+        const key = this.normalize(username);
+        const u = this.readUsers().find(u => this.normalize(u.username) === key);
+        return u ? { username: u.username, firstname: u.firstname, lastname: u.lastname } : null;
+    }
+
     async login(username : string, password : string): Promise<AuthResult> {
-        const u = this.readUsers().find(u => u.username === username);
+        const u = this.readUsers().find(u => u.username === username.normalize());
 
         return u
             ? await this.verifyPassword(password, u.passwordHash) 
@@ -67,8 +75,8 @@ export class AuthService {
     }
 
     private normalize(username: string): string {
-        return username.trim().toLowerCase();
-        }
+        return username.trim();
+    }
 
     private writeUsers(users: StoredUser[]): boolean {
         try {
@@ -87,4 +95,5 @@ export class AuthService {
             return [];
         }
     }
+
 }
