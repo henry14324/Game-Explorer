@@ -5,14 +5,11 @@ import { DevResultContainer } from './components/dev-result-container/dev-result
 import { SearchBar } from '../../shared/search-bar/search-bar';
 
 @Component({
-  imports: [GameResultContainer,DevResultContainer,SearchBar],
+  imports: [GameResultContainer,DevResultContainer],
   selector: 'app-search-result',
   styleUrl: './search-result.css',
   templateUrl: './search-result.html',
 })
 export class SearchResult {
   readonly queryService = inject(SearchQuery);
-  constructor(){
-    this.queryService.setQuery("john");
-  }
 }
