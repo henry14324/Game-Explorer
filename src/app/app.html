@@ -1,3 +1,7 @@
 <div class="min-h-screen bg-bg-200 text-text-100">
+  @if (showNav()) {
+    <app-nav />
+  }
+
   <router-outlet />
 </div>
