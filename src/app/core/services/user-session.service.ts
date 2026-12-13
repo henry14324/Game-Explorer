@@ -39,7 +39,7 @@ export class UserSessionService {
 
     private _user = signal<UserSession | null>(this.getUserSession());
     readonly user = this._user.asReadonly();
-    readonly isLoggedIn = computed(() => this._user !== null);
+    readonly isLoggedIn = computed(() => !!this._user()?.username);
     private _data = signal<UserData>(this.loadData(this._user()));
 
     constructor() {
@@ -53,7 +53,10 @@ export class UserSessionService {
 
     async login(username: string, password: string): Promise<AuthResult> {
         const result = await this.auth.login(username, password);
-        if (result.ok) this.startSession(username);
+        if (result.ok) {
+            this.startSession(username);
+            console.log("new user session " + username);
+        }
         return result;
     }
 
@@ -63,14 +66,16 @@ export class UserSessionService {
         return result;
     }
 
-    private endSession() {
+    endSession() {
         try {
             localStorage.removeItem(SESSION_KEY);
+            
         } catch {
             // :P
             console.log("failed to remove SESSION_KEY in endSession()");
         }
 
+        console.log("ended user session");
         this._user.set(null);
         this._data.set(emptyData());
     }
@@ -103,7 +108,7 @@ export class UserSessionService {
                 console.log("failed to remove SESSION_KEY in getUserSession()");
             }
         }
-        return profile;
+        return profile ?? null;
     }
 
     getUserCollections(): GameCollection[] {

@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { every, filter, single } from 'rxjs';
 import { SearchBar } from '../search-bar/search-bar';
 import { MenuName, NavGroup, NavLink } from './models/nav-menu';
+import { UserSessionService } from '../../core/services/user-session.service'
 
 @Component({
   imports: [RouterLink, RouterLinkActive, SearchBar],
@@ -18,10 +19,12 @@ import { MenuName, NavGroup, NavLink } from './models/nav-menu';
 })
 export class AppNav {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly router = inject(Router);
+    protected readonly session = inject(UserSessionService);
     protected readonly appName = 'Game Explorer';
 
     protected readonly topLinks: NavLink[] = [
-        { label: 'Home', path: '/landing'}, 
+        { label: 'Home', path: '/home'}, 
         { label: 'Library', path: null },
     ];
 
@@ -35,14 +38,11 @@ export class AppNav {
                 { label: 'Genre', path: null },
             ],
         },
-        {
-            id: 'profile', 
-            label: 'Profile', 
-            links: [
-                { label: 'My profile', path: null}, 
-                { label: 'My reviews', path: null},
-            ],
-        },
+    ];
+
+    protected readonly accountLinks: NavLink[] = [
+        { label: 'My profile', path: null },
+        { label: 'My reviews', path: null },
     ];
 
     protected readonly mobileOpen = signal(false);
@@ -81,6 +81,13 @@ export class AppNav {
         this.searchOpen.set(false);
         this.openMenu.set(null);
     }
+
+    protected logout(): void {
+        this.session.endSession();
+        this.closeAll();
+        this.router.navigateByUrl('/home');
+    }
+
 
     protected onDocumentClick(event: MouseEvent): void {
         if (!this.host.nativeElement.contains(event.target as Node)) {

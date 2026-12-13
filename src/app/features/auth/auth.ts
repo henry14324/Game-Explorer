@@ -1,6 +1,6 @@
 import { NgModule, Component,inject,signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import { passwordsMatch } from '../../shared/validators/password-match';
 import { usernameAvailable } from '../../shared/validators/username-available';
 import { AuthService } from '../../core/services/auth.service';
@@ -20,6 +20,7 @@ export class Auth {
   private auth = inject(AuthService);
   private router = inject(Router);
   private session = inject(UserSessionService);
+  private route = inject(ActivatedRoute);
 
   protected mode = signal<Mode>('login');
   protected visiblePasswords = signal<Record<string, boolean>>({});
@@ -83,8 +84,10 @@ export class Auth {
     this.visiblePasswords.update(current => ({ ...current, [id]: !current[id] }));
   }
 
-  private goToLanding() {
-    return this.router.navigateByUrl('/landing', {replaceUrl: true});
+  private goAfterAuth() {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    const safe = url && url.startsWith('/') && !url.startsWith('//') ? url : '/home'
+    return this.router.navigateByUrl('safe', {replaceUrl: true});
   }
 
   async submitLogin() {
@@ -99,7 +102,7 @@ export class Auth {
         return;
       }
       console.log('Login submitted for ', this.loginForm.getRawValue().username)
-      await this.goToLanding();
+      await this.goAfterAuth();
     } finally {
       this.submitting.set(false);
     }
@@ -120,7 +123,7 @@ export class Auth {
         return;
       }
       console.log('Register submitted for ', this.registerForm.getRawValue().username)
-      await this.goToLanding();
+      await this.goAfterAuth();
     } finally {
       this.submitting.set(false);
     }
