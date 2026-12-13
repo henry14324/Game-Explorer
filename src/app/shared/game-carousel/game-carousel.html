@@ -1,0 +1,53 @@
+<section class="mx-auto w-full max-w-6xl px-4 py-5 lg:px-8">
+  <h2 class="mb-3">
+    <a
+      [routerLink]="link()"
+      class="group inline-flex items-center gap-1 rounded-md font-display text-2xl font-bold text-text-100 outline-none focus-visible:ring-2 focus-visible:ring-primary-100"
+    >
+      {{ title() }}
+      <svg class="h-5 w-5 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </a>
+  </h2>
+
+  @if (status() === 'error') {
+    <p role="alert" class="rounded-lg border border-bg-300 bg-bg-100 p-4 text-sm text-text-200">
+      Couldn't load games right now. Please try again later.
+    </p>
+  } @else if (status() === 'ready' && games().length === 0) {
+    <p class="rounded-lg border border-bg-300 bg-bg-100 p-4 text-sm text-text-200">{{ emptyText() }}</p>
+  } @else {
+    <div class="relative">
+      @if (!atStart()) {
+        <button type="button" (click)="scroll(-1)" aria-label="Scroll left"
+          class="absolute top-1/2 left-0 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-text-100 outline-none transition hover:bg-bg-100 focus-visible:ring-2 focus-visible:ring-primary-100 sm:flex">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+      }
+
+      <div
+        #track
+        (scroll)="updateEdges()"
+        class="flex snap-x snap-mandatory gap-4 overflow-x-auto py-1 sm:mx-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        @if (status() === 'loading') {
+          @for (i of skeletons; track i) {
+            <div class="h-60 w-64 shrink-0 animate-pulse rounded-lg bg-bg-300/60 sm:w-72"></div>
+          }
+        } @else {
+          @for (game of games(); track game.id) {
+            <app-game-card [game]="game" class="w-64 shrink-0 snap-start sm:w-72" />
+          }
+        }
+      </div>
+
+      @if (!atEnd()) {
+        <button type="button" (click)="scroll(1)" aria-label="Scroll right"
+          class="absolute top-1/2 right-0 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-text-100 outline-none transition hover:bg-bg-100 focus-visible:ring-2 focus-visible:ring-primary-100 sm:flex">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      }
+    </div>
+  }
+</section>
