@@ -1,9 +1,10 @@
 import { NgModule, Component,inject,signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import { passwordsMatch } from '../../shared/validators/password-match';
 import { usernameAvailable } from '../../shared/validators/username-available';
 import { AuthService } from '../../core/services/auth.service';
+import { UserSessionService } from '../../core/services/user-session.service';
 
 type Mode = 'login' | 'register';
 
@@ -18,6 +19,8 @@ export class Auth {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private session = inject(UserSessionService);
+  private route = inject(ActivatedRoute);
 
   protected mode = signal<Mode>('login');
   protected visiblePasswords = signal<Record<string, boolean>>({});
@@ -81,8 +84,10 @@ export class Auth {
     this.visiblePasswords.update(current => ({ ...current, [id]: !current[id] }));
   }
 
-  private goToLanding() {
-    return this.router.navigateByUrl('/landing', {replaceUrl: true});
+  private goAfterAuth() {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    const safe = url && url.startsWith('/') && !url.startsWith('//') ? url : '/home'
+    return this.router.navigateByUrl('safe', {replaceUrl: true});
   }
 
   async submitLogin() {
@@ -91,13 +96,13 @@ export class Auth {
     this.submitting.set(true);
     try {
       const {username, password} = this.loginForm.getRawValue();
-      const result = await this.auth.login(username, password);
+      const result = await this.session.login(username, password);
       if (!result.ok) {
         this.formError.set(result.error ?? 'Login failed.');
         return;
       }
       console.log('Login submitted for ', this.loginForm.getRawValue().username)
-      await this.goToLanding();
+      await this.goAfterAuth();
     } finally {
       this.submitting.set(false);
     }
@@ -112,13 +117,13 @@ export class Auth {
 
     try {
       const {username, firstname, lastname, password} = this.registerForm.getRawValue();
-      const result = await this.auth.register({username, firstname, lastname, password});
+      const result = await this.session.register({username, firstname, lastname, password});
       if (!result.ok) {
         this.formError.set(result.error ?? 'Registration failed.');
         return;
       }
       console.log('Register submitted for ', this.registerForm.getRawValue().username)
-      await this.goToLanding();
+      await this.goAfterAuth();
     } finally {
       this.submitting.set(false);
     }

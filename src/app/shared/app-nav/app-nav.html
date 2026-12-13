@@ -39,7 +39,7 @@
         </button>
 
         <a
-            routerLink="/landing"
+            routerLink="/home"
             class="rounded-md font-display text-2xl font-bold text-text-100 outline-none focus-visible:ring-2 focus-visible:ring-primary-100"
         >
             {{ appName }}
@@ -173,14 +173,77 @@
 
             <!-- This the profile from the sketch. It is not a link yet bc there is no profile route.
                  Once we get one, we should change this span to an <a routerLink="/profile" aria-label="Your profile"> -->
-            <span 
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-bg-300 bg-bg-200 text-text-200"
-                aria-hidden="true"
+            @if (session.isLoggedIn()) {
+                <div class="relative">
+                    <button
+                    type="button"
+                    class="flex items-center gap-2 rounded-full p-0.5 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100 sm:pr-3"
+                    aria-label="Account menu"
+                    aria-controls="nav-profile-menu"
+                    [attr.aria-expanded]="openMenu() === 'profile'"
+                    (click)="toggleMenu('profile')"
+                    >
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-bg-300 bg-bg-200 text-text-200" aria-hidden="true">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
+                        </svg>
+                    </span>
+                    <span class="hidden max-w-32 truncate text-sm font-medium text-text-100 sm:inline">
+                        {{ session.user()?.username }}
+                    </span>
+                    <svg
+                        class="hidden h-4 w-4 text-text-100 transition-transform sm:block"
+                        [class.rotate-180]="openMenu() === 'profile'"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                    >
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                    </button>
+
+                    <ul
+                    id="nav-profile-menu"
+                    class="absolute right-0 top-full z-30 mt-1 w-48 space-y-1 rounded-lg border border-bg-300 bg-bg-100 p-1 shadow-lg"
+                    [class.hidden]="openMenu() !== 'profile'"
+                    >
+                    @for (link of accountLinks; track link.label) {
+                        <li>
+                        @if (link.path) {
+                            <a
+                            [routerLink]="link.path"
+                            routerLinkActive="bg-bg-200 font-bold"
+                            ariaCurrentWhenActive="page"
+                            class="block rounded-md px-3 py-2 text-sm text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100"
+                            >
+                            {{ link.label }}
+                            </a>
+                        } @else {
+                            <span aria-disabled="true" class="flex cursor-not-allowed items-center justify-between gap-2 rounded-md px-3 py-2 text-sm text-text-200 opacity-60">
+                            {{ link.label }}
+                            <span class="rounded-full border border-bg-300 px-1.5 text-xs">Soon</span>
+                            </span>
+                        }
+                        </li>
+                    }
+                    <li class="border-t border-bg-300 pt-1">
+                        <button
+                        type="button"
+                        (click)="logout()"
+                        class="block w-full rounded-md px-3 py-2 text-left text-sm text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100"
+                        >
+                        Log out
+                        </button>
+                    </li>
+                    </ul>
+                </div>
+            } @else {
+            <a
+                routerLink="/login"
+                class="rounded-md bg-primary-solid px-4 py-2 text-sm font-medium text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary-100"
             >
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z" />
-                </svg>
-            </span>
+                Log in
+            </a>
+            }
         </div>
     </div>
 </header>
