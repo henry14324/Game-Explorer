@@ -23,4 +23,5 @@ export interface SearchGamesOptions {
   dates?: string;
   genres?: string;
   platforms?: string;
+  developers?: string | number;
 }

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RawgApiService} from '../../../../core/services/rawg-api.service';
 import { HttpResponse } from '@angular/common/http';
 import { GameCard } from '../../../../shared/game-card/game-card';
@@ -6,7 +6,7 @@ import { finalize } from 'rxjs';
 import { SearchQuery } from '../../../../core/services/search-query';
 import { RawgGame, RawgGamesResponse } from '../../../../core/models/game.model';
 import { GameFilters } from '../game-filter/game-filter';
-import { GameFilterValues } from '../../models/filter.model';
+import { GameFilterValues } from '../../../../core/models/filter.model';
 
 @Component({
   imports: [GameCard, GameFilters],
@@ -15,7 +15,7 @@ import { GameFilterValues } from '../../models/filter.model';
   templateUrl: './game-result-container.html',
 })
 export class GameResultContainer {
-  private rawgApi = inject(RawgApiService);
+  private readonly rawgApi = inject(RawgApiService);
   readonly queryService = inject(SearchQuery);
   readonly lastResponse = signal<HttpResponse<RawgGamesResponse> | null>(null);
   readonly games = computed<RawgGame[]>(() => this.lastResponse()?.body?.results ?? []);
@@ -39,13 +39,15 @@ export class GameResultContainer {
     genre: '',
     platformId: '',
   });
+
+  readonly devId = input<number | undefined>(undefined);
   
   constructor(){
     effect(() => {
       let currentPage = this.page();
       let currentFilters = this.filters()
 
-      this.fetchPage(currentPage, currentFilters);
+      this.fetchPage(currentPage, currentFilters, this.devId());
     });
   }
 
@@ -74,17 +76,23 @@ export class GameResultContainer {
     return `${trimmed}-01-01,${trimmed}-12-31`;
   }
 
-  private fetchPage(pageNumber: number, filters: GameFilterValues): void {
+  private fetchPage(pageNumber: number, filters: GameFilterValues, devId?: number): void {
     this.loading.set(true);
     this.errorMessage.set(null);
 
+    let query = '';
+    if (devId === undefined) {//devId is used for dev details page
+      query = this.queryService.queryString();
+    }
+
     this.rawgApi
-      .searchGames(this.queryService.queryString(), 
+      .searchGames(query,
       { page: pageNumber, 
         pageSize: 10, 
         dates: this.buildDateRange(filters.releaseYear),
         genres: filters.genre,
-        platforms: filters.platformId})
+        platforms: filters.platformId,
+        developers: devId})
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {

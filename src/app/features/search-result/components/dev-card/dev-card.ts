@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
-import { RawgDeveloper } from '../../models/developer.model';
+import { RawgDeveloper } from '../../../../core/models/developer.model';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-dev-card',
   styleUrl: './dev-card.css',
   templateUrl: './dev-card.html',

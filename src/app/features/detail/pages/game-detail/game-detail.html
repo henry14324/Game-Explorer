@@ -1,1 +1,41 @@
-<p>game-detail works!</p>
+<section class="mx-auto w-full max-w-[1440px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
+  @if (errorMessage()) {
+    <div
+      role="alert"
+      class="rounded-md border border-accent-100 bg-bg-100 p-4 text-sm text-accent-100"
+    >
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-12">
+      <div class="h-80 w-full animate-pulse rounded-xl border border-bg-300 bg-bg-100 md:col-span-5 md:h-[var(--detail-panel-height)]"></div>
+      <div class="h-80 w-full animate-pulse rounded-xl border border-bg-300 bg-bg-100 md:col-span-7 md:h-[var(--detail-panel-height)]"></div>
+    </div>
+  } @else if (gameDetail(); as currentGame) {
+    <div class="grid w-full grid-cols-1 gap-6 md:grid-cols-12 md:items-stretch">
+      <div class="flex max-h-[var(--detail-panel-height)] w-full overflow-hidden rounded-xl border border-bg-300 bg-bg-100 md:col-span-5">
+        @if (currentGame.background_image) {
+          <img
+            [src]="currentGame.background_image!"
+            [alt]="currentGame.name + ' artwork'"
+            class="h-72 w-full object-cover object-center sm:h-80 md:h-[var(--detail-panel-height)]"
+          />
+        } @else {
+          <div class="flex h-72 w-full items-center justify-center bg-bg-200 text-sm text-text-200 sm:h-80 md:h-[var(--detail-panel-height)]">
+            No Image Available
+          </div>
+        }
+      </div>
+
+      <app-game-description
+        class="flex min-w-0 w-full flex-col md:col-span-7 md:h-[var(--detail-panel-height)]"
+        [game]="currentGame"
+      />
+    </div>
+
+    <app-game-comment-container class="grid min-h-80 w-full grid-cols-1 gap-6 border-t border-bg-300 pt-8 md:grid-cols-2">
+    </app-game-comment-container>
+  }
+</section>

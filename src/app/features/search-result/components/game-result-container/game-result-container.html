@@ -9,7 +9,7 @@
   }
 
   <div class="space-y-3">
-    <h2 class="font-display text-3xl font-bold text-text-100">Games</h2>
+    <ng-content select="[game-results-heading]"></ng-content>
     <app-game-filter class="mb-6 block" [(filters)] = "filters"/>
     @if (loading()) {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
@@ -23,7 +23,11 @@
           <app-game-card [game]="item" />
         } @empty {
           <p class="col-span-full rounded-lg border border-bg-300 bg-bg-100 p-6 text-center text-text-200">
-            No games found for "{{ queryService.queryString() }}".
+            @if (devId() !== undefined) {
+              No games found for this developer.
+            } @else {
+              No games found for "{{ queryService.queryString() }}".
+            }
           </p>
         }
       </div>
