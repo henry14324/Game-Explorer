@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { rawgApiKeyInterceptor } from './core/interceptors/rawg-api-key.interceptor';
@@ -7,7 +7,7 @@ import { rawgApiKeyInterceptor } from './core/interceptors/rawg-api-key.intercep
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withInterceptors([rawgApiKeyInterceptor]))
   ]
 };

@@ -3,7 +3,8 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { RAWG_CONFIG } from '../config/api.config';
 import { RawgGamesResponse, SearchGamesOptions } from '../models/game.model';
-import { RawgDevelopersResponse, SearchDevelopersOptions } from '../../features/search-result/models/developer.model';
+import { RawgDeveloperDetail, RawgDevelopersResponse, SearchDevelopersOptions } from '../models/developer.model';
+import { RawgGameDetail } from '../models/game-detail.model';
 
 @Service()
 export class RawgApiService {
@@ -17,8 +18,12 @@ export class RawgApiService {
   }
 
   searchGames(query: string, options: SearchGamesOptions = {},): Observable<HttpResponse<RawgGamesResponse>> {
-    let params = new HttpParams()
-      .set('search', query.trim());
+    let params = new HttpParams();
+    const search = query.trim();
+
+    if (search) {
+      params = params.set('search', search);
+    }
 
     if (options.page !== undefined) {
       params = params.set('page', options.page.toString());
@@ -40,6 +45,9 @@ export class RawgApiService {
     }
     if (options.platforms) {
       params = params.set('platforms', options.platforms);
+    }
+    if (options.developers !== undefined && String(options.developers).trim() !== '') {
+    params = params.set('developers', String(options.developers).trim());
     }
 
     return this.http.get<RawgGamesResponse>(`${this.baseUrl}/games`, {
@@ -64,6 +72,18 @@ export class RawgApiService {
 
     return this.http.get<RawgDevelopersResponse>(`${this.baseUrl}/developers`, {
       params,
+      observe: 'response',
+    });
+  }
+
+  getGameDetails(id: number | string): Observable<HttpResponse<RawgGameDetail>> {
+    return this.http.get<RawgGameDetail>(`${this.baseUrl}/games/${id}`, {
+      observe: 'response',
+    });
+  }
+
+  getDeveloperDetails(id: number | string): Observable<HttpResponse<RawgDeveloperDetail>> {
+    return this.http.get<RawgDeveloperDetail>(`${this.baseUrl}/developers/${id}`, {
       observe: 'response',
     });
   }

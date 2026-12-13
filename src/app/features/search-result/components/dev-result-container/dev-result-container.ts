@@ -4,7 +4,7 @@ import { SearchQuery } from '../../../../core/services/search-query';
 import { HttpResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { DevCard } from '../dev-card/dev-card';
-import { RawgDeveloper, RawgDevelopersResponse } from '../../models/developer.model';
+import { RawgDeveloper, RawgDevelopersResponse } from '../../../../core/models/developer.model';
 
 @Component({
   imports: [DevCard],

@@ -6,5 +6,7 @@ export const routes: Routes = [
   { path: 'landing', loadComponent: () => import('./features/landing/landing').then(m => m.Landing) },
   { path: 'top-rated', loadComponent: () => import('./features/top-rated/pages/top-rated-page/top-rated-page').then(m => m.TopRatedPage)},
   { path: 'search-result' , loadComponent: () => import('./features/search-result/search-result').then(m=>m.SearchResult)},
+  { path: 'game/:id', loadComponent: () => import('./features/detail/pages/game-detail/game-detail').then(m=>m.GameDetail)},
+  { path: 'developer/:id', loadComponent: () => import('./features/detail/pages/dev-detail/dev-detail').then(m=>m.DevDetail)},
   { path: '**', redirectTo: 'login' },
 ];

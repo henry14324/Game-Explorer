@@ -17,3 +17,8 @@ export interface SearchDevelopersOptions {
   page?: number;
   pageSize?: number;
 }
+
+export interface RawgDeveloperDetail extends RawgDeveloper {
+  description?: string;
+  description_raw?: string;
+}

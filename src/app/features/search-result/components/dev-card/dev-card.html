@@ -1,10 +1,8 @@
 <article
   class="flex flex-col overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition hover:border-primary-100 dark:hover:border-primary-200"
 >
-  <button
-    type="button"
-    class="flex h-full w-full flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200"
-  >
+  <a [routerLink]="['/developer', developer().id]"
+      class="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200">
     <div class="relative aspect-video w-full shrink-0 overflow-hidden bg-bg-200">
       @if (developer().image_background) {
         <img
@@ -31,5 +29,5 @@
         Games: {{ developer().games_count }}
       </p>
     </div>
-  </button>
+  </a>
 </article>

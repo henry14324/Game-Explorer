@@ -1,5 +1,5 @@
 import { Component, model} from '@angular/core';
-import { GameFilterValues } from '../../models/filter.model';
+import { GameFilterValues } from '../../../../core/models/filter.model';
 
 export interface FilterOption {
   label: string;
