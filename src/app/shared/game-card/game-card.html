@@ -3,7 +3,7 @@
 >
   <a [routerLink]="['/game', game().id]"
       class="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200">
-    <div class="relative aspect-video w-full shrink-0 overflow-hidden bg-bg-200">
+    <div class="relative aspect-video w-full min-h-70 shrink-0 overflow-hidden bg-bg-200">
       @if (game().background_image) {
         <img
           [src]="game().background_image!"

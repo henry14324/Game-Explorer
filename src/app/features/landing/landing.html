@@ -41,25 +41,33 @@
 
 <!-- Carousels -->
 <div class="pt-4 pb-12">
-  <app-game-carousel
-    title="Top of the week"
-    link="/top-rated"
-    [games]="topWeek().games"
-    [status]="topWeek().status"
-    emptyText="Nothing found for this week."
-  />
-  <app-game-carousel
-    title="Your library"
-    link="/library"
-    [games]="library().games"
-    [status]="library().status"
-    [emptyText]="libraryEmpty()"
-  />
-  <app-game-carousel
-    title="New releases"
-    link="/new"
-    [games]="newReleases().games"
-    [status]="newReleases().status"
-    emptyText="No new releases found."
-  />
+    <div class="bg-bg-200 py-4">
+        <app-game-carousel
+        title="Top of the week"
+        link="/top-rated"
+        [games]="topWeek().games"
+        [status]="topWeek().status"
+        emptyText="Nothing found for this week."
+        />
+    </div>
+
+    <div class="bg-primary-solid/10 py-4">
+        <app-game-carousel
+        title="Your library"
+        link="/library"
+        [games]="library().games"
+        [status]="library().status"
+        [emptyText]="libraryEmpty()"
+        />
+    </div>
+
+    <div class="bg-bg-200 py-4">
+        <app-game-carousel
+        title="New releases"
+        link="/new"
+        [games]="newReleases().games"
+        [status]="newReleases().status"
+        emptyText="No new releases found."
+        />
+    </div>
 </div>
