@@ -29,15 +29,16 @@
       <div
         #track
         (scroll)="updateEdges()"
-        class="flex snap-x snap-mandatory gap-4 overflow-x-auto py-1 sm:mx-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
+        (transitionend)="updateEdges()"
+        class="flex snap-x snap-proximity gap-4 overflow-x-auto py-1 sm:mx-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
         @if (status() === 'loading') {
           @for (i of skeletons; track i) {
-            <div class="h-60 w-64 shrink-0 animate-pulse rounded-lg bg-bg-300/60 sm:w-72"></div>
+            <div class="h-[25rem] w-[15rem] shrink-0 animate-pulse rounded-lg bg-bg-300/60 sm:w-[15.4rem]"></div>
           }
         } @else {
           @for (game of games(); track game.id) {
-            <app-game-card [game]="game" class="w-64 shrink-0 snap-start sm:w-72" />
+            <app-game-card [game]="game" [expandable]="true" />
           }
         }
       </div>

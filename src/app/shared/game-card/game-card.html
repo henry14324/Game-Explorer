@@ -1,39 +1,65 @@
-<article
-  class="flex flex-col overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition hover:border-primary-100 dark:hover:border-primary-200"
->
-  <a [routerLink]="['/game', game().id]"
-      class="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200">
-    <div class="relative aspect-video w-full min-h-70 shrink-0 overflow-hidden bg-bg-200">
+@if (expandable()) {
+  <article
+    #card
+    class="relative flex h-[23rem] overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition-[width,border-color] duration-300 ease-out hover:border-primary-100 motion-reduce:transition-none dark:hover:border-primary-200"
+    [class]="active() ? 'w-[30.3rem] sm:w-[33.4rem]' : 'w-[15rem] sm:w-[15.4rem]'"
+    (pointerenter)="onPointerEnter($event)"
+    (pointerleave)="active.set(false)"
+    (focusin)="activate()"
+    (focusout)="onFocusOut($event, card)"
+  >
+    <!-- Thumbnail -->
+    <a
+      [routerLink]="['/game', game().id]"
+      class="relative block h-full w-[15rem] shrink-0 bg-bg-200 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-100 sm:w-[15.4rem]"
+    >
       @if (game().background_image) {
-        <img
-          [src]="game().background_image!"
-          [alt]="game().name + ' cover art'"
-          class="h-full w-full object-cover object-center"
-          loading="lazy"
-        />
+        <img [src]="game().background_image!" alt="" class="h-full w-full object-cover object-center" loading="lazy" />
       } @else {
-        <div
-          class="flex h-full w-full items-center justify-center text-sm font-medium text-text-200"
-        >
-          No Cover Art
-        </div>
+        <div class="flex h-full w-full items-center justify-center text-sm font-medium text-text-200">No Cover Art</div>
       }
-    </div>
+      <div
+        class="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.85),transparent)] p-3 pt-10 transition-opacity duration-200"
+        [class.opacity-0]="active()"
+      >
+        <h3 class="font-display text-base leading-snug font-bold text-white line-clamp-2">{{ game().name }}</h3>
+        <p class="mt-1 text-xs text-white/80">★ {{ game().rating }}</p>
+      </div>
+    </a>
 
-    <div class="flex flex-1 flex-col justify-between gap-3 p-4">
-      <h3 class="font-display text-lg font-bold leading-snug text-text-100 line-clamp-1">
-        {{ game().name }}
-      </h3>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-200">
-        <span>Rating: {{ game().rating }}</span>
-        @if (game().metacritic !== null) {
-          <span>Metacritic: {{ game().metacritic }}</span>
-        }
-        @if (game().released) {
-          <span>Released: {{ game().released }}</span>
+    <!-- Info panel -->
+    @if (loaded()) {
+      <div
+        class="h-full w-64 shrink-0 border-l border-bg-300 sm:w-72"
+        [attr.inert]="active() ? null : ''"
+        [attr.aria-hidden]="!active()"
+      >
+        <app-game-preview [game]="game()" class="block h-full" />
+      </div>
+    }
+  </article>
+} @else {
+  <!-- Original card, for grids and search results -->
+  <article
+    class="flex flex-col overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition hover:border-primary-100 dark:hover:border-primary-200"
+  >
+    <a [routerLink]="['/game', game().id]"
+        class="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200">
+      <div class="relative min-h-70 aspect-video w-full shrink-0 overflow-hidden bg-bg-200">
+        @if (game().background_image) {
+          <img [src]="game().background_image!" [alt]="game().name + ' cover art'" class="h-full w-full object-cover object-center" loading="lazy" />
+        } @else {
+          <div class="flex h-full w-full items-center justify-center text-sm font-medium text-text-200">No Cover Art</div>
         }
       </div>
-    </div>
-  </a>
-</article>
+      <div class="flex flex-1 flex-col justify-between gap-3 p-4">
+        <h3 class="font-display text-lg font-bold leading-snug text-text-100 line-clamp-1">{{ game().name }}</h3>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-200">
+          <span>Rating: {{ game().rating }}</span>
+          @if (game().metacritic !== null) { <span>Metacritic: {{ game().metacritic }}</span> }
+          @if (game().released) { <span>Released: {{ game().released }}</span> }
+        </div>
+      </div>
+    </a>
+  </article>
+}

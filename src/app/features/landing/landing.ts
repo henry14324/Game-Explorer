@@ -32,7 +32,7 @@ export class Landing {
   private readonly searchQuery = inject(SearchQuery);
   protected readonly session = inject(UserSessionService);
 
-  protected readonly topWeek = this.fromApi({ dates: dateRange(7), ordering: '-added' });
+  protected readonly topMonth = this.fromApi({ dates: dateRange(30), ordering: '-added' });
   protected readonly newReleases = this.fromApi({ dates: dateRange(30), ordering: '-released' });
 
   private readonly libraryIds = computed(() => {
