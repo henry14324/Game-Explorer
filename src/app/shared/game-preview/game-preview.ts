@@ -7,6 +7,7 @@ import { UserSessionService } from '../../core/services/user-session.service';
 import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { GameActions } from '../game-actions/game-actions';
+import { ReviewService } from '../../core/services/review.service';
 
 interface PreviewState {
   status: 'loading' | 'ready' | 'error';
@@ -27,10 +28,14 @@ export class GamePreview {
   readonly game = input.required<RawgGame>();
   private readonly lookup = inject(GameLookupService);
   protected readonly session = inject(UserSessionService);
+  protected readonly reviews = inject(ReviewService);
   protected readonly genreText = computed(() => this.state().genres.slice(0, 3).join(', '));
   protected readonly shownPlatforms = computed(() => this.state().platforms.slice(0, 3));
   protected readonly extraPlatforms = computed(() => Math.max(0, this.state().platforms.length - 3));
-  protected readonly hasReview = computed(() => !!this.session.getReview(this.game().id));
+  protected readonly hasReview = computed(() => {
+    const user = this.session.user();
+    return !!user && !!this.reviews.getReview(user.username, this.game().id);
+  });
 
   protected readonly state = toSignal(
     toObservable(this.game).pipe(
