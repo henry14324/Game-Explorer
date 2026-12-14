@@ -2,9 +2,10 @@ import { Component, input, signal } from '@angular/core';
 import { RawgGame } from '../../core/models/game.model';
 import { RouterLink } from '@angular/router';
 import { GamePreview } from '../game-preview/game-preview';
+import { GameActions } from '../game-actions/game-actions';
 
 @Component({
-  imports: [RouterLink, GamePreview],
+  imports: [RouterLink, GamePreview, GameActions],
   selector: 'app-game-card',
   styleUrl: './game-card.css',
   templateUrl: './game-card.html',

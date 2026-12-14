@@ -6,9 +6,10 @@ import { finalize } from 'rxjs';
 import { GameCard } from '../../../../shared/game-card/game-card';
 import { GameDescription } from '../../components/game-description/game-description';
 import { GameCommentContainer } from '../../components/game-comment-container/game-comment-container';
+import { GameActions } from '../../../../shared/game-actions/game-actions';
 
 @Component({
-  imports: [GameDescription, GameCommentContainer],
+  imports: [GameDescription, GameCommentContainer, GameActions],
   selector: 'app-game-detail',
   styleUrl: './game-detail.css',
   templateUrl: './game-detail.html',

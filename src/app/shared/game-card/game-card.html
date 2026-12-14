@@ -41,7 +41,7 @@
 } @else {
   <!-- Original card, for grids and search results -->
   <article
-    class="flex flex-col overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition hover:border-primary-100 dark:hover:border-primary-200"
+    class="group/card relative flex flex-col overflow-hidden rounded-lg border border-bg-300 bg-bg-100 transition hover:border-primary-100 dark:hover:border-primary-200"
   >
     <a [routerLink]="['/game', game().id]"
         class="group flex h-full flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-100 dark:focus-visible:ring-primary-200">
@@ -61,5 +61,10 @@
         </div>
       </div>
     </a>
+
+    <app-game-actions
+      [gameId]="game().id"
+      class="absolute top-3 right-3 z-10 transition-opacity [@media(hover:hover)]:opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 has-[[aria-expanded=true]]:opacity-100"
+    />
   </article>
 }
