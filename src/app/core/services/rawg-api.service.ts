@@ -47,7 +47,10 @@ export class RawgApiService {
       params = params.set('platforms', options.platforms);
     }
     if (options.developers !== undefined && String(options.developers).trim() !== '') {
-    params = params.set('developers', String(options.developers).trim());
+      params = params.set('developers', String(options.developers).trim());
+    }
+    if (options.ordering) {
+      params = params.set('ordering', options.ordering);
     }
 
     return this.http.get<RawgGamesResponse>(`${this.baseUrl}/games`, {
