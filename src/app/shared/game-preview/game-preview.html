@@ -1,11 +1,14 @@
 <div class="relative flex h-full flex-col gap-2 p-4">
-  <h3 class="font-display text-lg leading-snug font-bold text-text-100 line-clamp-2" [class.pr-20]="session.isLoggedIn()">
-    <a [routerLink]="['/game', game().id]" class="rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary-100">{{ game().name }}</a>
-  </h3>
-
-  <p class="text-xs text-text-200">
-    Rating: {{ game().rating }}@if (game().released) { · {{ game().released }} }
-  </p>
+  <div>
+    <h3 class="font-display text-lg leading-snug font-bold text-text-100 line-clamp-2" [class.pr-20]="session.isLoggedIn()">
+      <a [routerLink]="['/game', game().id]" class="rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary-100">{{ game().name }}</a>
+    </h3>
+    <p class="mt-1 text-xs text-text-200">
+      @if (game().released) { Released {{ game().released | date: 'MMM d, yyyy' }} }
+      @if (game().released && genreText()) { &middot; }
+      {{ genreText() }}
+    </p>
+  </div>
 
   @switch (state().status) {
     @case ('loading') {
@@ -19,11 +22,49 @@
       <p class="text-sm text-text-200">Description unavailable.</p>
     }
     @default {
-      <p class="text-sm text-text-200 line-clamp-5">
+      <p class="text-sm text-text-200 line-clamp-3">
         {{ state().description || 'No description available.' }}
       </p>
     }
   }
+
+  <div class="mt-auto flex flex-col gap-2">
+    <div class="flex items-center gap-3">
+      <p class="flex items-center gap-1 text-xl font-bold text-text-100">
+        <svg class="h-5 w-5 text-accent-100" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+        </svg>
+        <span class="sr-only">Rating</span>
+        {{ game().rating | number: '1.1-1' }}
+      </p>
+      @if (game().metacritic) {
+        <p class="rounded border border-bg-300 bg-bg-200 px-2 py-0.5 text-sm font-bold text-text-100">
+          <span class="sr-only">Metacritic score</span>{{ game().metacritic }}
+        </p>
+      }
+    </div>
+
+    @if (shownPlatforms().length) {
+      <ul class="flex flex-wrap gap-1.5" aria-label="Platforms">
+        @for (platform of shownPlatforms(); track platform) {
+          <li class="rounded-full border border-bg-300 bg-bg-200 px-2.5 py-0.5 text-xs font-medium text-text-200">{{ platform }}</li>
+        }
+        @if (extraPlatforms() > 0) {
+          <li class="rounded-full border border-bg-300 bg-bg-200 px-2.5 py-0.5 text-xs font-medium text-text-200">+{{ extraPlatforms() }}</li>
+        }
+      </ul>
+    }
+
+    @if (session.isLoggedIn()) {
+      <a
+        [routerLink]="['/game', game().id]"
+        [queryParams]="{ review: 1 }"
+        class="btn-outline block text-center"
+      >
+        {{ hasReview() ? 'Edit your review' : 'Write a review' }}
+      </a>
+    }
+  </div>
 
   @if (session.isLoggedIn()) {
     <div class="pointer-events-auto absolute top-3 right-3 flex items-center gap-1">

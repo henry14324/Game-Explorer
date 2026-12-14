@@ -5,15 +5,20 @@ import { RawgGame } from '../../core/models/game.model';
 import { GameLookupService } from '../../core/services/game-lookup.service';
 import { FAVOURITES, GameCollection, UserSessionService } from '../../core/services/user-session.service';
 import { RouterLink } from '@angular/router';
+import { DatePipe, DecimalPipe } from '@angular/common';
 
 interface PreviewState {
   status: 'loading' | 'ready' | 'error';
   description: string;
+  genres: string[];
+  platforms: string[];
 }
-const LOADING: PreviewState = {status: 'loading', description: ''};
+
+const LOADING: PreviewState = { status: 'loading', description: '', genres: [], platforms: [] };
+const FAILED: PreviewState = { ...LOADING, status: 'error' };
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe, DecimalPipe],
   selector: 'app-game-preview',
   templateUrl: './game-preview.html',
   host: {
@@ -27,13 +32,22 @@ export class GamePreview {
   private readonly lookup = inject(GameLookupService);
   protected readonly session = inject(UserSessionService);
   protected readonly menuOpen = signal(false);
+  protected readonly genreText = computed(() => this.state().genres.slice(0, 3).join(', '));
+  protected readonly shownPlatforms = computed(() => this.state().platforms.slice(0, 3));
+  protected readonly extraPlatforms = computed(() => Math.max(0, this.state().platforms.length - 3));
+  protected readonly hasReview = computed(() => !!this.session.getReview(this.game().id));
 
   protected readonly state = toSignal(
     toObservable(this.game).pipe(
       switchMap((g) => 
         this.lookup.get(g.id).pipe(
-          map((d): PreviewState => ({status: 'ready', description: (d.description_raw ?? '').trim()})),
-          catchError(() => of<PreviewState>({status: 'error', description: ''})),
+          map((d): PreviewState => ({
+            status: 'ready',
+            description: (d.description_raw ?? '').trim(),
+            genres: (d.genres ?? []).map((g) => g.name),
+            platforms: (d.platforms ?? []).map((p) => p.platform.name),
+          })),
+          catchError(() => of(FAILED)),
           startWith(LOADING),
         )
       )

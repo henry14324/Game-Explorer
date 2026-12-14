@@ -142,6 +142,10 @@ export class UserSessionService {
     updateUserLibrary(list: GameCollection): boolean {
         return this.updateUserCollection({ ...list, name: LIBRARY });
     }
+
+    getReview(id: number): Review | null{
+        return this._data().reviews.find((r) => r.game_id == id) ?? null;
+    }
     
 
     getUserFavourites(): GameCollection {
