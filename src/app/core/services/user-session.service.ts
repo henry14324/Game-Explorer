@@ -138,13 +138,13 @@ export class UserSessionService {
         return this.updateUserCollection({ ...list, name: LIBRARY });
     }
     
-    // getUserFavourites(): GameCollection {
-    //     return this.getUserCollection(FAVOURITES);
-    // }
+    getUserFavourites(): GameCollection {
+        return this.getUserCollection(FAVOURITES);
+    }
 
-    // updateUserFavourites(list: GameCollection): boolean {
-    //     return this.updateUserCollection({ ...list, name: FAVOURITES });
-    // }
+    updateUserFavourites(list: GameCollection): boolean {
+        return this.updateUserCollection({ ...list, name: FAVOURITES });
+    }
 
     //replaces all reviews, allows for updating a review by collapsing to the last one added (most recent)
     
