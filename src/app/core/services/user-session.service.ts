@@ -12,15 +12,10 @@ export interface UserSession {
     lastname: string;
 }
 
-export interface Review {
-    game_id: number; //id of reviewed game. max one review per game, so indexed by game_id.
-    review: string;
-    rating: number; //stars out of five
-}
 
 interface UserData {
     collections: GameCollection[];
-    reviews: Review[];
+    //reviews: Review[];
 }
 
 const SESSION_KEY = 'gameexplorer_session';
@@ -29,7 +24,7 @@ export const FAVOURITES = 'Favourites';
 export const LIBRARY = 'Library';
 export const PLAYED = 'Played';
 
-const emptyData = (): UserData => ({collections: [], reviews: []});
+const emptyData = (): UserData => ({collections: []/*, reviews: []*/});
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 
@@ -142,57 +137,17 @@ export class UserSessionService {
     updateUserLibrary(list: GameCollection): boolean {
         return this.updateUserCollection({ ...list, name: LIBRARY });
     }
-
-    getReview(id: number): Review | null{
-        return this._data().reviews.find((r) => r.game_id == id) ?? null;
-    }
     
+    // getUserFavourites(): GameCollection {
+    //     return this.getUserCollection(FAVOURITES);
+    // }
 
-    getUserFavourites(): GameCollection {
-        return this.getUserCollection(FAVOURITES);
-    }
-
-    updateUserFavourites(list: GameCollection): boolean {
-        return this.updateUserCollection({ ...list, name: FAVOURITES });
-    }
-
-    getUserPlayed(): GameCollection {
-        return this.getUserCollection(PLAYED);
-    }
-
-    updateUserPlayed(list: GameCollection): boolean {
-        return this.updateUserCollection({ ...list, name: PLAYED });
-    }
+    // updateUserFavourites(list: GameCollection): boolean {
+    //     return this.updateUserCollection({ ...list, name: FAVOURITES });
+    // }
 
     //replaces all reviews, allows for updating a review by collapsing to the last one added (most recent)
-    updateUserReviews(list: Review[]): boolean {
-        const byGame = new Map<number, Review>();
-        for (const r of list) byGame.set(r.game_id, this.cleanReview(r));
-        return this.saveData({ ...this._data(), reviews: [...byGame.values()] });
-    }
-
-    saveReview(review: Review): boolean {
-        const clean = this.cleanReview(review);
-        const rest = this._data().reviews.filter(r => r.game_id !== clean.game_id);
-        const next = rest.length !== this._data().reviews.length
-                ? this._data().reviews.map(r => (r.game_id === clean.game_id ? clean : r))
-                : [...rest, clean];
-
-        return this.saveData({ ...this._data(), reviews: next });
-    }
-
-    deleteReview(gameId: number): boolean {
-        const next = this._data().reviews.filter(r => r.game_id !== gameId);
-        return this.saveData({ ...this._data(), reviews: next });
-    }
-
-    private cleanReview(r: Review): Review {
-        return {
-        game_id: r.game_id,
-        review: r.review.trim(),
-        rating: Math.min(5, Math.max(0, Number(r.rating) || 0)),
-        };
-    }
+    
 
 
     private dataKey(username: string): string {
@@ -204,7 +159,7 @@ export class UserSessionService {
         const raw = this.readJson<Partial<UserData>>(this.dataKey(user.username), {});
         return {
             collections: Array.isArray(raw.collections) ? raw.collections : [],
-            reviews: Array.isArray(raw.reviews) ? raw.reviews : []
+            /* collections: Array.isArray(raw.reviews) ? raw.reviews : [], */
         };
     }
 
