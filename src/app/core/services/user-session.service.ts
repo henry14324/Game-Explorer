@@ -12,10 +12,15 @@ export interface UserSession {
     lastname: string;
 }
 
+export interface Review {
+    game_id: number; //id of reviewed game. max one review per game, so indexed by game_id.
+    review: string;
+    rating: number; //stars out of five
+}
 
 interface UserData {
     collections: GameCollection[];
-    //reviews: Review[];
+    reviews: Review[];
 }
 
 const SESSION_KEY = 'gameexplorer_session';
@@ -24,7 +29,7 @@ export const FAVOURITES = 'Favourites';
 export const LIBRARY = 'Library';
 export const PLAYED = 'Played';
 
-const emptyData = (): UserData => ({collections: []/*, reviews: []*/});
+const emptyData = (): UserData => ({collections: [], reviews: []});
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 
@@ -156,7 +161,7 @@ export class UserSessionService {
         const raw = this.readJson<Partial<UserData>>(this.dataKey(user.username), {});
         return {
             collections: Array.isArray(raw.collections) ? raw.collections : [],
-            /* collections: Array.isArray(raw.reviews) ? raw.reviews : [], */
+            reviews: Array.isArray(raw.reviews) ? raw.reviews : []
         };
     }
 
