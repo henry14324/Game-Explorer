@@ -30,6 +30,13 @@ export class ReviewService {
         return this._reviews().filter((r) => r.gameId === gameId);
     }
 
+    renameUser(oldName: string, newName: string): boolean {
+        const next = this._reviews().map((r) =>
+            sameUser(r.username, oldName) ? { ...r, username: newName.trim() } : r,
+        );
+        return this.save(next);
+    }
+
     getReview(username: string, gameId: number): Review | null {
         return this._reviews().find((r) => r.gameId === gameId && sameUser(r.username, username)) ?? null;
     }
