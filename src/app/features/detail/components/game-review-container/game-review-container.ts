@@ -19,7 +19,6 @@ export class GameReviewContainer {
   readonly isWriting = signal(false);
   readonly ratingDraft = signal<number>(5);
   readonly reviewTextDraft = signal<string>('');
-  //readonly statusMessage = signal<string | null>(null);
 
   readonly isLoggedIn = this.userSessionService.isLoggedIn;
   readonly username = this.userSessionService.user()?.username;
@@ -50,13 +49,10 @@ export class GameReviewContainer {
       const id = this.gameID();
       this.loadReviews(id);
       this.isWriting.set(false);
-      //this.statusMessage.set(null);
     });
   }
 
   toggleWriteForm(): void {
-    //this.statusMessage.set(null);
-
     const nextOpen = !this.isWriting();
     this.isWriting.set(nextOpen);
 
@@ -96,7 +92,6 @@ export class GameReviewContainer {
 
   cancelReview(): void {
     this.isWriting.set(false);
-    //this.statusMessage.set(null);
   }
 
   private populateDraftFromExistingReview(): void {
