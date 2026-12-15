@@ -1,13 +1,48 @@
-// this is just a class for the top-rated page, for now it just registers the child components so their tags show up in the HTML, this is a work in progress 
-import { Component, computed, signal } from '@angular/core';
+// this is the class for the top-rated page, it owns the filter state, makes the one RAWG request and hands the mapped games to the child components
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, forkJoin, map, Observable, of, startWith, switchMap } from 'rxjs';
+import { RawgGame, RawgGenre, SearchGamesOptions } from '../../../../core/models/game.model';
+import { RawgApiService } from '../../../../core/services/rawg-api.service';
 import { GameRankCard } from '../../components/game-rank-card/game-rank-card';
 import { GotyBanner } from '../../components/goty-banner/goty-banner';
 import { RankingsPagination } from '../../components/rankings-pagination/rankings-pagination';
 import { TopRatedFilters } from '../../components/top-rated-filters/top-rated-filters';
-import { RankedGame } from '../../models/ranked-game';
+import { RankedGame, toRankedGame } from '../../models/ranked-game';
+import {
+  DEFAULT_FILTERS,
+  MAX_RANKED,
+  PAGE_SIZE,
+  POOL_PAGES,
+  POOL_PAGE_SIZE,
+  RANKING_NOTE,
+  TopRatedFilterState,
+  normalizeFilters,
+  periodNote,
+  rankByWeightedRating,
+  toSearchOptions,
+} from '../../models/top-rated-query';
 
-const PAGE_SIZE = 10;
-const TOTAL_GAMES = 100; 
+// one union rather then three boolean (isLoading, hasError, data) so the page can never be in a contradictory state like "loading and failed"
+type PageState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; ranked: RawgGame[] };
+
+const LOADING: PageState = { status: 'loading' };
+
+function friendlyError(err: unknown): string {
+  if (err instanceof HttpErrorResponse) {
+    if (err.status === 0) return 'Could not reach the game service. Check your connection and try again.';
+    if (err.status === 401 || err.status === 403) return 'The game service rejected our request. The API key may be missing or invalid.';
+    if (err.status === 429) return 'Too many requests were sent to the game service. Wait a moment and try again.';
+    if (err.status >= 500) return 'The game service is having problems right now. Please try again shortly.';
+  }
+  return 'Something went wrong while loading the rankings. Please try again.';
+}
+
+
 @Component({
   imports: [TopRatedFilters, GotyBanner, GameRankCard, RankingsPagination],
   selector: 'app-top-rated-page',
@@ -15,42 +50,121 @@ const TOTAL_GAMES = 100;
   templateUrl: './top-rated-page.html',
 })
 export class TopRatedPage {
-  // this is just mock data for now for testing the new page code and that it refects it corrertly, once we get the shared rawg-api I gonna update it.
-  private readonly allGames = signal<RankedGame[]>(this.buildMockGames(TOTAL_GAMES));
+  private readonly rawg = inject(RawgApiService);
 
+  // Genres for the filter dropdown. If this request fails we fall back to an
+  // empty list. The filter still works with "All genres", and the rankings
+  // themselves should never be blocked by a dropdown that could not load
+  protected readonly genres  = toSignal(
+    this.rawg.getGenres().pipe(catchError(() => of<RawgGenre[]>([]))),
+    { initialValue: [] as RawgGenre[] },
+  );
+
+  // all filters live in one signal so a single change tiggers a single request
+  protected readonly filters = signal<TopRatedFilterState>(DEFAULT_FILTERS);
   protected readonly currentPage = signal(1);
 
-  protected readonly totalPages = computed(() => Math.ceil(this.allGames().length / PAGE_SIZE));
+  // bumping this re-runs the request with identical filters (the Try again button)
+  private readonly attempt = signal(0);
 
-  // Rank of the first game on this page, so page 2 starts at 11 and not back at 1.
+  // this everything the request depends on in on value. toObervable then 
+  // switchMap cancels the in-flight request when filters change quickly, so an
+  // old slow respone can never overwrite a newer one
+  private readonly request = computed(() => ({
+    options: toSearchOptions(this.filters()), 
+    attempt: this.attempt(),
+  })); 
+
+  protected readonly state = toSignal(
+    toObservable(this.request).pipe(
+      switchMap(({ options }) =>
+        // fetchPool gets the candidate games, rankByWeightedRating orders them
+        // so a 5.0 from a handful of ratings can not beat a 4.6 from thousands
+        this.fetchPool(options).pipe(
+          map((pool): PageState => ({ status: 'ready', ranked: rankByWeightedRating(pool) })),
+          catchError((err) => of<PageState>({ status: 'error', message: friendlyError(err) })),
+          startWith(LOADING), // shows the skeleton the moment a request starts
+        ),
+      ),
+    ),
+    { initialValue: LOADING },
+  );
+
+  protected readonly skeletonRows = [1, 2, 3];
+  protected readonly note = computed(() =>
+    [RANKING_NOTE, periodNote(this.filters())].filter(Boolean).join(' '),
+  );
+
+  // Rank of the first game on this page, so page 2 starts at 11 and not back at 1
   protected readonly startRank = computed(() => (this.currentPage() - 1) * PAGE_SIZE + 1);
 
-  protected readonly visibleGames = computed(() => {
+  // the componets never see the raw API shape, only RankedGame
+  protected readonly visibleGames = computed<RankedGame[]>(() => {
+    const s = this.state();
+    if (s.status !== 'ready') return [];
     const start = (this.currentPage() - 1) * PAGE_SIZE;
-    return this.allGames().slice(start, start + PAGE_SIZE);
+    return s.ranked.slice(start, start + PAGE_SIZE).map(toRankedGame);
   });
 
+  // only the top MAX_RANKED are ever offered, see the note in top-rated-qurey.ts
+  protected readonly totalPages = computed(() => {
+    const s = this.state();
+    return s.status === 'ready' ? Math.max(1, Math.ceil(s.ranked.length / PAGE_SIZE)) : 1;
+  });
+
+  // goty banner, the rank 1 game of the past year view, it only makes sense for the overall winner, so it hides on later pages and when a 
+  // genre or platfrom filter is on
+  protected readonly gotyGame = computed<RankedGame | null>(() => {
+    const f = this.filters();
+    const games = this.visibleGames();
+    const eligible = f.period === 'yearly' && this.currentPage() === 1 && !f.genre && !f.platform;
+    return eligible && games.length > 0 ? games[0] : null;
+  });
+
+
+  // Fetches the candidate pool: page 1 first, then the remaining pages only if
+  // the filters really have that many games. Asking for a page past the end
+  // makes RAWG answer 404, which would fail the whole page for a small window
+  // like "Past week", so we read the total count from page 1 before asking.
+  private fetchPool(options: SearchGamesOptions): Observable<RawgGame[]> {
+    const page = (n: number) => this.rawg.searchGames('', { ...options, page: n, pageSize: POOL_PAGE_SIZE });
+
+    return page(1).pipe(
+      switchMap((first) => {
+        const firstGames = first.body?.results ?? [];
+        const total = first.body?.count ?? 0;
+        const pages = Math.min(POOL_PAGES, Math.ceil(total / POOL_PAGE_SIZE));
+        if (pages <= 1) return of(firstGames);
+
+        const rest = Array.from({ length: pages - 1 }, (_, i) => page(i + 2));
+        return forkJoin(rest).pipe(
+          map((responses) => [...firstGames, ...responses.flatMap((r) => r.body?.results ?? [])]),
+        );
+      }),
+    );
+  }
+
+  // any filter chnage goes back to page 1, otherwise page 7 of one filter may not exist under the next one
+  // normalizeFilters keeps the combo valid
+  protected onFiltersChange(patch: Partial<TopRatedFilterState>): void {
+    this.filters.update((f) => normalizeFilters({ ...f, ...patch }));
+    this.currentPage.set(1);
+  }
+
   protected onPageChange(page: number): void {
+    if (page < 1 || page > this.totalPages()) return;
     this.currentPage.set(page);
 
     // now the list is long, so we send the user back to the top when they change pages.
-    window.scroll({ top: 0, behavior: 'smooth'});
+    window.scroll({ top: 0, behavior: 'smooth' });
   }
 
-  private buildMockGames(total: number): RankedGame[] {
-    const genres = ['Action', 'Adventure', 'RPG', 'Strategy', 'Puzzle'];
-    const platforms = ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch'];
+  protected retry(): void {
+    this.attempt.update((n) => n + 1);
+  }
 
-    return Array.from({ length: total}, (_, i) => ({
-      id: i + 1, 
-      title: `Test Game Title ${i + 1}`, 
-      imageUrl: null, 
-      released: '2024-03-12', 
-      genres: [genres[i % genres.length], genres[(i + 1) % genres.length]],
-      platforms: platforms.slice(0, 2 + (i % 3)),
-      rating: 4.9 - i * 0.01,
-      ratingsCount: 12034 - i * 37,
-      metacritic: 95 - (i % 20),
-    }));
+  protected reset(): void {
+    this.filters.set(DEFAULT_FILTERS);
+    this.currentPage.set(1);
   }
 }
