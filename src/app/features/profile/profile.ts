@@ -1,18 +1,17 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { UpdatedUserProfile, UserSessionService } from '../../core/services/user-session.service';
-import { AuthService } from '../../core/services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { GameReviewContainer } from '../detail/components/game-review-container/game-review-container';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [FormsModule, GameReviewContainer],
+  imports: [FormsModule, GameReviewContainer, RouterLink],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
 })
 export class UserProfile {
   private readonly sessionService = inject(UserSessionService);
-  private readonly authService = inject(AuthService);
 
   readonly user = this.sessionService.user;
 

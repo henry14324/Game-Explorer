@@ -118,12 +118,15 @@
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         @for (col of collections(); track col.name) {
-          <div class="rounded-lg border border-bg-300 bg-bg-200/40 p-4">
+          <a
+            [routerLink]="['/library']"
+            class="block rounded-lg border border-bg-300 bg-bg-200/40 p-4 transition-colors hover:border-primary-100/50 hover:bg-bg-200/70"
+        >
             <p class="truncate text-xs font-medium text-text-200">{{ col.name }}</p>
             <p class="mt-1 font-display text-2xl font-bold text-text-100">
-              {{ col.game_ids.length }}
+            {{ col.game_ids.length }}
             </p>
-          </div>
+          </a>
         }
       </div>
     </div>
