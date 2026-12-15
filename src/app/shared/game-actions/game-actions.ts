@@ -36,9 +36,12 @@ export class GameActions {
     this.session.updateUserFavourites({ ...fav, game_ids: ids });
   }
 
-  protected addTo(collection: GameCollection): void {
-    if (this.has(collection)) return;
-    this.session.updateUserCollection({ ...collection, game_ids: [...collection.game_ids, this.gameId()] });
+  protected toggleIn(collection: GameCollection): void {
+    const id = this.gameId();
+    const ids = this.has(collection)
+      ? collection.game_ids.filter((x) => x !== id)
+      : [...collection.game_ids, id];
+    this.session.updateUserCollection({ ...collection, game_ids: ids });
     this.closeMenu();
   }
 
@@ -46,9 +49,14 @@ export class GameActions {
     event.preventDefault();
     const name = input.value.trim();
     if (!name || name.toLowerCase() === FAVOURITES.toLowerCase()) return;
-    this.addTo(this.session.getUserCollection(name)); // returns an empty collection if new
+    const existing = this.session.getUserCollection(name); // empty if new
+    const id = this.gameId();
+    if (!existing.game_ids.includes(id)) {
+      this.session.updateUserCollection({ ...existing, game_ids: [...existing.game_ids, id] });
+    }
     input.value = '';
-  }
+    this.closeMenu();
+    }
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);

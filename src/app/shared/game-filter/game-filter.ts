@@ -1,5 +1,5 @@
-import { Component, model} from '@angular/core';
-import { GameFilterValues } from '../../../../core/models/filter.model';
+import { Component, input, model} from '@angular/core';
+import { GameFilterValues } from '../../core/models/filter.model';
 
 export interface FilterOption {
   label: string;
@@ -13,7 +13,8 @@ export interface FilterOption {
   templateUrl: './game-filter.html',
 })
 export class GameFilters {
-  readonly filters = model.required<GameFilterValues>();;
+  readonly filters = model.required<GameFilterValues>();
+  readonly vertical = input(false);
 
   readonly years: readonly string[] = Array.from({ length: 35 }, (_, idx) =>
     String(2026 - idx),

@@ -13,7 +13,7 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     children: [
-      //library, profile, allat
+      { path: 'library', loadComponent: () => import('./features/library/library').then(m => m.Library )},
     ],
   },
   { path: '**', redirectTo: 'home' },

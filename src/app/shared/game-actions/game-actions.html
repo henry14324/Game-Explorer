@@ -16,19 +16,21 @@
 
       @if (menuOpen()) {
         <div role="menu" class="absolute top-full right-0 z-20 mt-1 w-52 rounded-lg border border-bg-300 bg-bg-100 p-1 shadow-lg">
-          <p class="px-3 py-1 text-xs font-medium text-text-200">Add to collection</p>
+          <p class="px-3 py-1 text-xs font-medium text-text-200">Add or remove</p>
           <ul class="max-h-20 overflow-y-auto">
             @for (c of collections(); track c.name) {
               <li>
                 <button
                   type="button"
-                  role="menuitem"
-                  [disabled]="has(c)"
-                  (click)="addTo(c)"
-                  class="flex w-full items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left text-sm text-text-100 transition enabled:hover:bg-bg-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  role="menuitemcheckbox"
+                  [attr.aria-checked]="has(c)"
+                  [attr.title]="has(c) ? 'Remove from ' + c.name : null"
+                  (click)="toggleIn(c)"
+                  class="flex w-full items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left text-sm text-text-100 transition hover:bg-bg-200"
+                  [class.font-semibold]="has(c)"
                 >
                   <span class="truncate">{{ c.name }}</span>
-                  @if (has(c)) { <span aria-hidden="true">✓</span> }
+                  @if (has(c)) { <span aria-hidden="true" class="text-primary-100 dark:text-primary-200">✓</span> }
                 </button>
               </li>
             } @empty {

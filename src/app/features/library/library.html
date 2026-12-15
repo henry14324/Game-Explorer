@@ -1,0 +1,96 @@
+<section class="mx-auto w-full max-w-6xl px-4 pt-8 pb-2 lg:px-8">
+  <h1 class="font-display text-4xl font-bold text-text-100">My Library</h1>
+</section>
+
+@if (allIds().length === 0 && session.getUserCollections().length === 0) {
+  <section class="mx-auto w-full max-w-6xl px-4 py-12 lg:px-8">
+    <div class="rounded-lg border border-bg-300 bg-bg-100 p-8 text-center">
+      <p class="font-display text-xl font-bold text-text-100">Your library is empty</p>
+      <p class="mt-2 text-sm text-text-200">
+        Star a game or add it to a collection and it will show up here.
+      </p>
+      <a routerLink="/home" class="btn-outline mt-4 inline-block">Find something new</a>
+    </div>
+  </section>
+} @else {
+  <div class="bg-bg-200 py-4">
+    <app-game-carousel
+      title="Favourites"
+      [games]="favourites()"
+      [status]="status()"
+      emptyText="Star a game to add it to your favourites."
+    />
+  </div>
+
+  <div class="bg-primary-solid/10 py-8">
+    <div class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 lg:flex-row lg:items-start lg:px-8">
+      <app-game-filter class="block lg:w-64 lg:shrink-0" [vertical]="true" [(filters)]="filters" />
+
+      <div class="min-w-0 flex-1">
+        <div class="mb-4">
+            <div class="flex items-end gap-3">
+                <div>
+                    <label for="collection-select" class="mb-1 block text-xs font-medium text-text-200">Collection</label>
+                    <select
+                        id="collection-select"
+                        class="field-control py-1.5 text-sm sm:w-64"
+                        (change)="selected.set($any($event.target).value)"
+                    >
+                        <option value="" [selected]="selected() === ''">All</option>
+                        @for (name of collectionNames(); track name) {
+                        <option [value]="name" [selected]="selected() === name">{{ name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <button
+                type="button"
+                (click)="toggleCreate()"
+                [attr.aria-expanded]="creating()"
+                class="inline-flex items-center gap-1.5 rounded-md bg-primary-solid inset-y-0 right-0 px-4 py-2.5 text-sm font-medium text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary-100 lg:px-5"
+                >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                New collection
+                </button>
+            </div>
+
+            @if (creating()) {
+                <form class="mt-3 flex flex-wrap items-start gap-2" (submit)="createCollection($event, nameInput)" (keydown.escape)="toggleCreate()">
+                <div>
+                    <label for="new-collection-name" class="sr-only">New collection name</label>
+                    <input
+                    #nameInput
+                    id="new-collection-name"
+                    type="text"
+                    maxlength="40"
+                    autocomplete="off"
+                    placeholder="Collection name"
+                    (input)="createError.set(null)"
+                    [attr.aria-invalid]="createError() ? 'true' : null"
+                    [attr.aria-describedby]="createError() ? 'new-collection-error' : null"
+                    class="field-control py-1.5 text-sm sm:w-64"
+                    />
+                    @if (createError()) {
+                    <p id="new-collection-error" role="alert" class="mt-1 text-sm text-red-700 dark:text-red-400">{{ createError() }}</p>
+                    }
+                </div>
+                <button type="submit" class="btn-outline py-1.5">Create</button>
+                <button type="button" (click)="toggleCreate()" class="rounded-md px-3 py-1.5 text-sm text-text-200 outline-none hover:text-text-100 focus-visible:ring-2 focus-visible:ring-primary-100">
+                    Cancel
+                </button>
+                </form>
+            }
+            </div>
+
+        <app-game-carousel
+          [bare]="true"
+          [games]="shown()"
+          [status]="status()"
+          [emptyText]="emptyText()"
+        />
+      </div>
+    </div>
+  </div>
+}
