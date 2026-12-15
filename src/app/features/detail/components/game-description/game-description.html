@@ -33,45 +33,53 @@
       </div>
     </div>
 
-    @if (developerNames() || publisherNames() || genreNames() || platformNames()) {
-      <dl class="grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-lg border border-bg-300/70 bg-bg-200/40 px-3.5 py-2.5 text-xs sm:grid-cols-2">
-        @if (developerNames()) {
-          <div class="flex min-w-0 items-baseline gap-1.5">
-            <dt class="shrink-0 font-medium text-text-200">Developers:</dt>
-            <dd class="truncate font-medium text-text-100" [title]="developerNames()">
-              {{ developerNames() }}
-            </dd>
-          </div>
-        }
+    <dl class="grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-lg border border-bg-300/70 bg-bg-200/40 px-3.5 py-2.5 text-xs sm:grid-cols-2">
+      @if (developers().length > 0) {
+        <div class="flex min-w-0 items-baseline gap-1.5">
+          <dt class="shrink-0 font-medium text-text-200">Developers:</dt>
+          <dd class="min-w-0 truncate font-medium text-text-100">
+            @for (dev of developers(); track dev.id; let last = $last) {
+              <a
+                [routerLink]="['/developer', dev.id]"
+                class="underline-offset-2 hover:text-primary-100 hover:underline dark:hover:text-primary-200"
+              >
+                {{ dev.name }}
+              </a>
+              @if (!last) {
+                <span>, </span>
+              }
+            }
+          </dd>
+        </div>
+      }
 
-        @if (publisherNames()) {
-          <div class="flex min-w-0 items-baseline gap-1.5">
-            <dt class="shrink-0 font-medium text-text-200">Publishers:</dt>
-            <dd class="truncate font-medium text-text-100" [title]="publisherNames()">
-              {{ publisherNames() }}
-            </dd>
-          </div>
-        }
+      @if (publisherNames()) {
+        <div class="flex min-w-0 items-baseline gap-1.5">
+          <dt class="shrink-0 font-medium text-text-200">Publishers:</dt>
+          <dd class="truncate font-medium text-text-100" [title]="publisherNames()">
+            {{ publisherNames() }}
+          </dd>
+        </div>
+      }
 
-        @if (genreNames()) {
-          <div class="flex min-w-0 items-baseline gap-1.5">
-            <dt class="shrink-0 font-medium text-text-200">Genres:</dt>
-            <dd class="truncate font-medium text-text-100" [title]="genreNames()">
-              {{ genreNames() }}
-            </dd>
-          </div>
-        }
+      @if (genreNames()) {
+        <div class="flex min-w-0 items-baseline gap-1.5">
+          <dt class="shrink-0 font-medium text-text-200">Genres:</dt>
+          <dd class="truncate font-medium text-text-100" [title]="genreNames()">
+            {{ genreNames() }}
+          </dd>
+        </div>
+      }
 
-        @if (platformNames()) {
-          <div class="flex min-w-0 items-baseline gap-1.5">
-            <dt class="shrink-0 font-medium text-text-200">Platforms:</dt>
-            <dd class="truncate font-medium text-text-100" [title]="platformNames()">
-              {{ platformNames() }}
-            </dd>
-          </div>
-        }
-      </dl>
-    }
+      @if (platformNames()) {
+        <div class="flex min-w-0 items-baseline gap-1.5">
+          <dt class="shrink-0 font-medium text-text-200">Platforms:</dt>
+          <dd class="truncate font-medium text-text-100" [title]="platformNames()">
+            {{ platformNames() }}
+          </dd>
+        </div>
+      }
+    </dl>
   </div>
 
   <!-- Scrollable Description -->
