@@ -41,7 +41,7 @@ export class AppNav {
     ];
 
     protected readonly accountLinks: NavLink[] = [
-        { label: 'My profile', path: null },
+        { label: 'My profile', path: '/profile' },
         { label: 'My reviews', path: null },
     ];
 

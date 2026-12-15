@@ -4,6 +4,8 @@ import { UserSessionService } from '../../../../core/services/user-session.servi
 import { FormsModule } from '@angular/forms';
 import { GameReview } from '../game-review/game-review';
 
+export type ReviewContainerMode = 'GAME_MODE' | 'USER_MODE';
+
 @Component({
   imports: [FormsModule, GameReview],
   selector: 'app-game-review-container',
@@ -14,53 +16,55 @@ export class GameReviewContainer {
   private readonly reviewService = inject(ReviewService);
   private readonly userSessionService = inject(UserSessionService);
 
-  readonly gameId = input.required<number>();
-  readonly reviewFlag = input.required<string>();
-  readonly reviews = computed(() => 
-    //newest review on top. 
-    this.reviewService.getReviewsByGame(this.gameId()).slice().reverse()
-  );
-  readonly isWriting = signal(false);
-  readonly ratingDraft = signal<number>(5);
-  readonly reviewTextDraft = signal<string>('');
+  readonly gameId = input<number>();
+  readonly reviewFlag = input<string>();
+  readonly mode = input<ReviewContainerMode>('GAME_MODE');
 
   readonly isLoggedIn = this.userSessionService.isLoggedIn;
   readonly username = this.userSessionService.user()?.username;
 
-  readonly currentUserReview = computed<Review | null>(() => {
-    if (!this.username) {
-      return null;
+  readonly reviews = computed(() => {
+    if (this.mode() === 'USER_MODE') {
+      return this.username ? this.reviewService.getReviewsByUsername(this.username).slice().reverse() : [];
     }
 
+    const id = this.gameId();
+    return id !== undefined ? this.reviewService.getReviewsByGame(id).slice().reverse() : [];
+  });
+
+  readonly isWriting = signal(false);
+  readonly ratingDraft = signal<number>(5);
+  readonly reviewTextDraft = signal<string>('');
+
+  readonly currentUserReview = computed<Review | null>(() => {
     return (
-      this.reviews().find(
-        (item) => item.username === this.username && item.gameId === this.gameId(),
-      ) ?? null
+      this.reviews().find((item) => item.username === this.username && item.gameId === this.gameId()) ?? null
     );
   });
 
   readonly hasExistingReview = computed(() => this.currentUserReview() !== null);
 
-  readonly actionButtonLabel = computed(() => {
-    if (this.isWriting()) {
-      return 'Close Editor';
+  readonly actionButtonLabel = computed(() =>{
+      if(this.isWriting())
+        return 'CloseEditor';
+      else if(this.currentUserReview())
+          return 'Edit Review';
+      else
+        return 'Write a Review';
     }
-    return this.hasExistingReview() ? 'Edit Review' : 'Write a Review';
-  });
+  );
 
-  ngOnInit(): void{
-    if(this.reviewFlag() === "1"){
+  ngOnInit(): void {
+    if (this.mode() === 'GAME_MODE' && this.reviewFlag() === '1' && this.isLoggedIn()) {
       this.isWriting.set(true);
       this.populateDraftFromExistingReview();
     }
-    else
-      this.isWriting.set(false);
   }
 
   toggleWriteForm(): void {
+    if (this.mode() !== 'GAME_MODE') return;
     const nextOpen = !this.isWriting();
     this.isWriting.set(nextOpen);
-
     if (nextOpen) {
       this.populateDraftFromExistingReview();
     }
@@ -69,17 +73,16 @@ export class GameReviewContainer {
   submitReview(event: Event): void {
     event.preventDefault();
 
-    if (!this.username) {
-      console.error('Undefined username when attempting to submit form');
+    const id = this.gameId();
+    if (!this.username || id === undefined) {
+      console.error('Missing username or gameId when submitting review');
       return;
     }
 
-    const trimmedReview = this.reviewTextDraft().trim();
-
     const payload: Review = {
-      gameId: this.gameId(),
+      gameId: id,
       username: this.username,
-      review: trimmedReview,
+      review: this.reviewTextDraft().trim(),
       rating: this.ratingDraft(),
     };
 
@@ -99,12 +102,7 @@ export class GameReviewContainer {
   }
 
   private populateDraftFromExistingReview(): void {
-    const existing =
-      this.currentUserReview() ??
-      (this.username
-        ? this.reviewService.getReview(this.username!, this.gameId())
-        : null);
-
+    const existing = this.currentUserReview();
     this.ratingDraft.set(existing?.rating ?? 5);
     this.reviewTextDraft.set(existing?.review ?? '');
   }

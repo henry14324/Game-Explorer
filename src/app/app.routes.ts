@@ -14,6 +14,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       //library, profile, allat
+      { path: 'profile', loadComponent: () => import('./features/profile/profile').then(m=>m.UserProfile)}
     ],
   },
   { path: '**', redirectTo: 'home' },

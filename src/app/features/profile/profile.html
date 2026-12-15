@@ -1,0 +1,136 @@
+<section class="mx-auto w-full max-w-[1440px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
+  @if (user(); as currentUser) {
+    <div class="space-y-6 rounded-xl border border-bg-300 bg-bg-100 p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl font-bold text-text-100 sm:text-3xl">
+            {{ fullName() }}
+          </h1>
+          <p class="mt-1 text-sm text-text-200">@{{ currentUser.username }}</p>
+        </div>
+
+        @if (!isEditing()) {
+          <button
+            type="button"
+            class="btn-outline text-sm"
+            (click)="startEditing()"
+          >
+            Edit Profile
+          </button>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div
+          role="alert"
+          class="rounded-md border border-accent-100 bg-bg-200/60 px-4 py-2.5 text-sm text-accent-100"
+        >
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (isEditing()) {
+        <form
+          (submit)="saveProfile($event)"
+          class="grid grid-cols-1 gap-4 rounded-lg border border-bg-300 bg-bg-200/40 p-4 sm:grid-cols-2"
+        >
+          <label class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            First Name
+            <input
+              type="text"
+              name="firstname"
+              required
+              class="field-control text-sm"
+              [ngModel]="firstnameDraft()"
+              (ngModelChange)="firstnameDraft.set($event)"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            Last Name
+            <input
+              type="text"
+              name="lastname"
+              required
+              class="field-control text-sm"
+              [ngModel]="lastnameDraft()"
+              (ngModelChange)="lastnameDraft.set($event)"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-medium text-text-100 sm:col-span-2">
+            Username
+            <input
+              type="text"
+              name="username"
+              required
+              class="field-control text-sm"
+              [ngModel]="usernameDraft()"
+              (ngModelChange)="usernameDraft.set($event)"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            New Password
+            <input
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="Leave blank to keep current password"
+              class="field-control text-sm"
+              [ngModel]="passwordDraft()"
+              (ngModelChange)="passwordDraft.set($event)"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            Confirm New Password
+            <input
+              type="password"
+              name="confirmPassword"
+              autocomplete="new-password"
+              placeholder="Repeat new password"
+              class="field-control text-sm"
+              [ngModel]="confirmPasswordDraft()"
+              (ngModelChange)="confirmPasswordDraft.set($event)"
+            />
+          </label>
+
+          <div class="flex justify-end gap-2 sm:col-span-2">
+            <button
+              type="button"
+              class="btn-outline text-sm"
+              [disabled]="isSaving()"
+              (click)="cancelEditing()"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn-primary text-sm"
+              [disabled]="isSaving()"
+            >
+              {{ isSaving() ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      }
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        @for (col of collections(); track col.name) {
+          <div class="rounded-lg border border-bg-300 bg-bg-200/40 p-4">
+            <p class="truncate text-xs font-medium text-text-200">{{ col.name }}</p>
+            <p class="mt-1 font-display text-2xl font-bold text-text-100">
+              {{ col.game_ids.length }}
+            </p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <app-game-review-container
+      class="block w-full border-t border-bg-300 pt-8"
+      mode="USER_MODE"
+    />
+  }
+</section>

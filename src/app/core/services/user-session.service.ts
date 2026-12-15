@@ -18,6 +18,14 @@ export interface Review {
     rating: number; //stars out of five
 }
 
+//for updating user profile
+export interface UpdatedUserProfile {
+    username: string;
+    firstname: string;
+    lastname: string;
+    password?: string;
+}
+
 interface UserData {
     collections: GameCollection[];
     reviews: Review[];
@@ -109,6 +117,11 @@ export class UserSessionService {
             }
         }
         return profile ?? null;
+    }
+
+    //Need to be worked on as well as potentially updating auth service???
+    async updateUserProfile(newProfile: UpdatedUserProfile): Promise<AuthResult>{
+        return { ok: true };
     }
 
     getUserCollections(): GameCollection[] {
