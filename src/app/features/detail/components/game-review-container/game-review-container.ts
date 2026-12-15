@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Review, ReviewService } from '../../../../core/services/review.service';
 import { UserSessionService } from '../../../../core/services/user-session.service';
 import { FormsModule } from '@angular/forms';
@@ -14,8 +14,12 @@ export class GameReviewContainer {
   private readonly reviewService = inject(ReviewService);
   private readonly userSessionService = inject(UserSessionService);
 
-  readonly gameID = input.required<number>();
-  readonly reviews = signal<Review[]>([]);
+  readonly gameId = input.required<number>();
+  readonly reviewFlag = input.required<string>();
+  readonly reviews = computed(() => 
+    //newest review on top. 
+    this.reviewService.getReviewsByGame(this.gameId()).slice().reverse()
+  );
   readonly isWriting = signal(false);
   readonly ratingDraft = signal<number>(5);
   readonly reviewTextDraft = signal<string>('');
@@ -30,7 +34,7 @@ export class GameReviewContainer {
 
     return (
       this.reviews().find(
-        (item) => item.username === this.username && item.gameId === this.gameID(),
+        (item) => item.username === this.username && item.gameId === this.gameId(),
       ) ?? null
     );
   });
@@ -44,12 +48,13 @@ export class GameReviewContainer {
     return this.hasExistingReview() ? 'Edit Review' : 'Write a Review';
   });
 
-  constructor() {
-    effect(() => {
-      const id = this.gameID();
-      this.loadReviews(id);
+  ngOnInit(): void{
+    if(this.reviewFlag() === "1"){
+      this.isWriting.set(true);
+      this.populateDraftFromExistingReview();
+    }
+    else
       this.isWriting.set(false);
-    });
   }
 
   toggleWriteForm(): void {
@@ -72,7 +77,7 @@ export class GameReviewContainer {
     const trimmedReview = this.reviewTextDraft().trim();
 
     const payload: Review = {
-      gameId: this.gameID(),
+      gameId: this.gameId(),
       username: this.username,
       review: trimmedReview,
       rating: this.ratingDraft(),
@@ -84,7 +89,6 @@ export class GameReviewContainer {
       return;
     }
 
-    this.loadReviews(this.gameID());
     this.isWriting.set(false);
     this.reviewTextDraft.set('');
     this.ratingDraft.set(5);
@@ -98,16 +102,11 @@ export class GameReviewContainer {
     const existing =
       this.currentUserReview() ??
       (this.username
-        ? this.reviewService.getReview(this.username!, this.gameID())
+        ? this.reviewService.getReview(this.username!, this.gameId())
         : null);
 
     this.ratingDraft.set(existing?.rating ?? 5);
     this.reviewTextDraft.set(existing?.review ?? '');
-  }
-
-  private loadReviews(gameId: number): void {
-    const loaded = this.reviewService.getReviewsByGame(gameId);
-    this.reviews.set(loaded ?? []);
   }
 }
 

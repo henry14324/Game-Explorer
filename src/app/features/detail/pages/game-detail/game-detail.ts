@@ -19,6 +19,8 @@ export class GameDetail {
   readonly id = input.required<number, string | number>({
     transform: numberAttribute, //converts route parameter to a number
   });
+  //reviewFlag "1" means open review editor and "0" is default no input
+  readonly review = input<string>("0");
   
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
