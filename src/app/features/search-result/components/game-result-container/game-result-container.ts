@@ -5,7 +5,7 @@ import { GameCard } from '../../../../shared/game-card/game-card';
 import { finalize } from 'rxjs';
 import { SearchQuery } from '../../../../core/services/search-query';
 import { RawgGame, RawgGamesResponse } from '../../../../core/models/game.model';
-import { GameFilters } from '../game-filter/game-filter';
+import { GameFilters } from '../../../../shared/game-filter/game-filter';
 import { GameFilterValues } from '../../../../core/models/filter.model';
 
 @Component({

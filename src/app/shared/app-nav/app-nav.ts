@@ -25,7 +25,7 @@ export class AppNav {
 
     protected readonly topLinks: NavLink[] = [
         { label: 'Home', path: '/home'}, 
-        { label: 'Library', path: null },
+        { label: 'Library', path: '/library' },
     ];
 
     protected readonly groups: NavGroup[] = [
