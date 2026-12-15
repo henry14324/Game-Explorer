@@ -42,7 +42,6 @@ export class GameActions {
       ? collection.game_ids.filter((x) => x !== id)
       : [...collection.game_ids, id];
     this.session.updateUserCollection({ ...collection, game_ids: ids });
-    this.closeMenu();
   }
 
   protected create(event: Event, input: HTMLInputElement): void {
