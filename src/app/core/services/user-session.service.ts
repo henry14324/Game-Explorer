@@ -146,9 +146,6 @@ export class UserSessionService {
         return this.updateUserCollection({ ...list, name: FAVOURITES });
     }
 
-    //replaces all reviews, allows for updating a review by collapsing to the last one added (most recent)
-    
-
 
     private dataKey(username: string): string {
         return DATA_PREFIX + encodeURIComponent(username.trim());
