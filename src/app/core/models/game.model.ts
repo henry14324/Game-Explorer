@@ -4,6 +4,7 @@ export interface RawgGame {
   slug: string;
   released: string | null;
   rating: number;
+  ratings_count: number;
   metacritic: number | null;
   background_image: string | null;
 }
