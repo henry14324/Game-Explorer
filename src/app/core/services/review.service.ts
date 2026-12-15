@@ -6,6 +6,7 @@ export interface Review {
     username: string; //username of user that reviewed game. with gameId, composite key
     review: string;
     rating: number; //stars out of five
+    gameName: string;
 }
 
 const sameUser = (a: string, b: string) => a.trim() === b.trim();
@@ -65,6 +66,7 @@ export class ReviewService {
         username: r.username.trim(),
         review: r.review.trim(),
         rating: Math.min(5, Math.max(0, Number(r.rating) || 0)),
+        gameName: r.gameName.trim()
         };
     }
 

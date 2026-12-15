@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, inject, input, signal, untracked } from '@angular/core';
 import { Review, ReviewService } from '../../../../core/services/review.service';
 import { UserSessionService } from '../../../../core/services/user-session.service';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ export class GameReviewContainer {
   private readonly userSessionService = inject(UserSessionService);
 
   readonly gameId = input<number>();
+  readonly gameName = input<string>();
   readonly reviewFlag = input<string>();
   readonly mode = input<ReviewContainerMode>('GAME_MODE');
 
@@ -74,7 +75,8 @@ export class GameReviewContainer {
     event.preventDefault();
 
     const id = this.gameId();
-    if (!this.username || id === undefined) {
+    const gamename = this.gameName();
+    if (!this.username || id === undefined || gamename == undefined) {
       console.error('Missing username or gameId when submitting review');
       return;
     }
@@ -84,6 +86,7 @@ export class GameReviewContainer {
       username: this.username,
       review: this.reviewTextDraft().trim(),
       rating: this.ratingDraft(),
+      gameName: gamename
     };
 
     const saved = this.reviewService.updateReview(payload);
@@ -97,6 +100,25 @@ export class GameReviewContainer {
     this.ratingDraft.set(5);
   }
 
+  deleteReview(item: Review): void {
+    if (!this.username || item.username !== this.username) {
+      return;
+    }
+
+    const deleted = this.reviewService.deleteReview(item.username, item.gameId);
+    if (!deleted) {
+      console.error('reviewService failed to delete the review');
+      return;
+    }
+
+    // If the user deleted the review currently open in the editor, close and reset drafts
+    if (this.isWriting() && this.gameId() === item.gameId) {
+      this.isWriting.set(false);
+      this.reviewTextDraft.set('');
+      this.ratingDraft.set(5);
+    }
+  }
+  
   cancelReview(): void {
     this.isWriting.set(false);
   }

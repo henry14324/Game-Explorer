@@ -75,7 +75,12 @@
   @if (reviews().length > 0) {
     <div class="flex flex-col gap-2.5">
       @for (item of reviews(); track item.username + '-' + item.gameId) {
-        <app-game-review [review]="item" />
+        <app-game-review
+          [review]="item"
+          [mode]="mode()"
+          [canDelete]="isLoggedIn() && item.username === username"
+          (deleteClick)="deleteReview($event)"
+        />
       }
     </div>
   } @else {
