@@ -142,26 +142,13 @@ export class UserSessionService {
     updateUserLibrary(list: GameCollection): boolean {
         return this.updateUserCollection({ ...list, name: LIBRARY });
     }
-
-    getReview(id: number): Review | null{
-        return this._data().reviews.find((r) => r.game_id == id) ?? null;
-    }
     
-
     getUserFavourites(): GameCollection {
         return this.getUserCollection(FAVOURITES);
     }
 
     updateUserFavourites(list: GameCollection): boolean {
         return this.updateUserCollection({ ...list, name: FAVOURITES });
-    }
-
-    getUserPlayed(): GameCollection {
-        return this.getUserCollection(PLAYED);
-    }
-
-    updateUserPlayed(list: GameCollection): boolean {
-        return this.updateUserCollection({ ...list, name: PLAYED });
     }
 
     //replaces all reviews, allows for updating a review by collapsing to the last one added (most recent)
