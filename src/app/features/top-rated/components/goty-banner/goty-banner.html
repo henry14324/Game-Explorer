@@ -1,10 +1,15 @@
-<!-- The Game of the Year banner above the list. Later it only shows when the past year is selected, for now it is always visible. -->
+<!--The Game of the Year banner above the list. The page only shows it for the Past year view, on page 1, with no genre or platform filter. -->
 <section
   aria-label="Game of the Year"
   class="flex flex-col gap-4 rounded-xl border-2 border-accent-100 bg-bg-100 p-4 shadow-md sm:flex-row sm:items-center sm:p-6">
 
   <div class="flex h-40 w-full items-center justify-center rounded-lg bg-bg-300 text-sm text-text-200 sm:h-32 sm:w-52 sm:shrink-0">
-    Image
+    @if (game().imageUrl) {
+      <img [src]="game().imageUrl" [alt]="game().title + ' cover art'" loading="lazy" class="h-full w-full object-cover" />
+    }
+    @else {
+      Image
+    }
   </div>
 
   <div class="min-w-0 flex-1">
@@ -12,8 +17,8 @@
       Game of the Year
     </p>
     <h2 class="mt-2 font-display text-3xl font-bold text-text-100">
-      <a href="#" class="hover:underline focus-visible:underline">Sample Game Title</a>
+      <a [routerLink]="['/game', game().id]" class="hover:underline focus-visible:underline">{{ game().title }}</a>
     </h2>
-    <p class="mt-1 text-text-200">The highest rated game of the year, with an average player rating of 4.8.</p>
+    <p class="mt-1 text-text-200">The highest rated game of the year, with an average player rating of {{ game().rating | number: '1.1-1' }}.</p>
   </div>
 </section>
