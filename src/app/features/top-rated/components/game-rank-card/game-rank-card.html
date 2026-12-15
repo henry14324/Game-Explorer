@@ -19,13 +19,18 @@
     <div class="flex min-w-0 flex-1 flex-col gap-2">
         <div>
             <h2 class="text-xl font-bold text-text-100">
-                <a href="#" class="outline-none after:absolute after:inset-0 after:content-[''] hover:underline">{{ game().title }}</a>
+                <a [routerLink]="['/game', game().id]" class="outline-none after:absolute after:inset-0 after:content-[''] hover:underline">{{ game().title }}</a>
             </h2>
             <p class="mt-1 text-sm text-text-200">
-                Released {{ game().released | date: 'MMM d, yyyy' }}
-                 @if (game().genres.length) {
-                    &middot; {{ genreText() }}
-                 }
+                @if (game().released) {
+                    Released {{ game().released | date: 'MMM d, yyyy' }}
+                }
+                @if (game().released && game().genres.length) {
+                    &middot;
+                }
+                @if (game().genres.length) {
+                    {{ genreText() }}
+                }
             </p>
         </div>
 
@@ -53,6 +58,8 @@
             }
         </div>
 
-        <button type="button" class="btn-outline relative z-10">Add to library</button>
+        <!-- z-10 keeps it above the stretch title link so it stays clickable
+            & renders nothing until the user is logged in -->
+        <app-game-actions [gameId]="game().id" class="relative z-10 flex justify-center" />
     </div>
 </article>

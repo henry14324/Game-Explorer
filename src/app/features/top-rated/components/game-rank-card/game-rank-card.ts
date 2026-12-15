@@ -1,9 +1,10 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { RankedGame } from '../../models/ranked-game';
 import { DatePipe, DecimalPipe } from '@angular/common';
-
+import { GameActions } from '../../../../shared/game-actions/game-actions'; // I am reusing  instead of rebuilding the library button, ty siji
 @Component({
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink, GameActions],
   selector: 'app-game-rank-card',
   styleUrl: './game-rank-card.css',
   templateUrl: './game-rank-card.html',
