@@ -10,11 +10,11 @@ export interface RawgGame {
   slug: string;
   released: string | null;
   rating: number;
+  ratings_count: number;
   metacritic: number | null;
   background_image: string | null;
   // By MP
   //This fields below are optional so existing test fixtures that build a RwagGame by hand still works. Rwag sends them on list items
-  ratings_count?: number;
   genres?: RawgNamedRef[];
   // Platform families (PC, PlayStation, Xbox, Nintendo), best for short chips.
   parent_platforms?: { platform: RawgNamedRef }[];

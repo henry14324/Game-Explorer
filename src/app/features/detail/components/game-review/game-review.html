@@ -1,0 +1,17 @@
+<article class="rounded-lg border border-bg-300 bg-bg-100 p-4 shadow-xs transition-colors">
+  <header class="mb-2 flex items-center justify-between gap-2">
+    <strong class="font-sans text-sm font-semibold text-text-100">
+      {{ review().username }}
+    </strong>
+    <span
+      class="text-sm leading-none text-accent-100"
+      [attr.aria-label]="review().rating + ' out of 5 stars'"
+    >
+      {{ '★'.repeat(review().rating) }}{{ '☆'.repeat(5 - review().rating) }}
+      <span class="ml-1 font-sans text-xs text-text-200">({{ review().rating }}/5)</span>
+    </span>
+  </header>
+  <p class="m-0 font-sans text-sm leading-relaxed text-text-200">
+    {{ review().review }}
+  </p>
+</article>
