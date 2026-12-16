@@ -62,9 +62,9 @@ For more information on using the Angular CLI, including detailed command refere
 User stores
  For the top rated page: 
  
-1.  As a user, I should be able to filter the top rated games by weekly, monthly, yearly or of all times, it will be structured with drop down(GOTY will be just the top game each year, maybe add a banner saying it). 
+1. As a user, I should be able to filter the top rated games by past week, past month, past year, a specific year, or all time, using a dropdown. Picking a specific year also shows a Game of the Year banner with that year's top game.
 2. As a user, when I click on a  game I should be redirected to the game's detail page. 
-3. As a user, I should be able to filter the top rated games by genre  by weekly, monthly, yearly or of all times.
+3. As a user, I should be able to filter by genre within any of those time ranges, including a specific year.
 4. As a user, I should be able to filter the top rated “new” (will pull data back to 1 year at max to get “new” data)  games by weekly and monthly(no yearly cause that would not make sense). 
 5. As a user, I want to be given details on the description of the game, if possible why it was that it was at it current ranking(maybe a url to support it current rankings)
 6. As a user, I want to be able to view games by 10 amounts on a single page load and 

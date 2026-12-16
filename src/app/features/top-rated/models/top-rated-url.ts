@@ -42,6 +42,8 @@ export function filtersFromQuery(query: QuerySource): TopRatedFilterState {
     period,
     genre: SLUG.test(genre) ? genre : '',
     platform: PLATFORMS.includes(platform) ? platform : '',
+    year: query.get('year') ?? '', 
+    month: query.get('month') ?? '',
   });
 }
 
@@ -51,6 +53,10 @@ export function filtersToQuery(f: TopRatedFilterState): Record<string, string> {
   const query: Record<string, string> = {};
   if (f.scope === 'new') query['view'] = 'new';
   if (f.period !== defaultPeriod(f.scope)) query['period'] = f.period;
+  if (f.period === 'calendar-year') {
+    query['year'] = f.year;
+    if (f.month) query['month'] = f.month;
+  }
   if (f.genre) query['genre'] = f.genre;
   if (f.platform) query['platform'] = f.platform;
   return query;

@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, forkJoin, map, Observable, of, skip, startWith, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { RawgGame, RawgGenre, SearchGamesOptions } from '../../../../core/models/game.model';
 import { RawgApiService } from '../../../../core/services/rawg-api.service';
 import { GameRankCard } from '../../components/game-rank-card/game-rank-card';
@@ -15,13 +15,10 @@ import {
   DEFAULT_FILTERS,
   MAX_RANKED,
   PAGE_SIZE,
-  POOL_PAGES,
-  POOL_PAGE_SIZE,
   RANKING_NOTE,
   TopRatedFilterState,
   normalizeFilters,
   periodNote,
-  rankByWeightedRating,
   toSearchOptions,
 } from '../../models/top-rated-query';
 import { filtersFromQuery, filtersToQuery } from '../../models/top-rated-url';
@@ -90,10 +87,10 @@ export class TopRatedPage {
   protected readonly state = toSignal(
     toObservable(this.request).pipe(
       switchMap(({ options }) =>
-        // fetchPool gets the candidate games, rankByWeightedRating orders them
+        // searchGamesRanked gets the candidate games and orders them by the weighted score,
         // so a 5.0 from a handful of ratings can not beat a 4.6 from thousands
-        this.fetchPool(options).pipe(
-          map((pool): PageState => ({ status: 'ready', ranked: rankByWeightedRating(pool) })),
+        this.rawg.searchGamesRanked('', options, { limit: MAX_RANKED }).pipe(
+          map((ranked): PageState => ({ status: 'ready', ranked })),
           catchError((err) => of<PageState>({ status: 'error', message: friendlyError(err) })),
           startWith(LOADING), // shows the skeleton the moment a request starts
         ),
@@ -124,13 +121,23 @@ export class TopRatedPage {
     return s.status === 'ready' ? Math.max(1, Math.ceil(s.ranked.length / PAGE_SIZE)) : 1;
   });
 
-  // goty banner, the rank 1 game of the past year view, it only makes sense for the overall winner, so it hides on later pages and when a 
-  // genre or platfrom filter is on
+  // goty banner, the rank 1 game of a picked calendar year. It only shows for a year that is already over
+  // (the current year is still being played, so it has no winner yet), and it only makes sense for the
+  // overall winner, so it hides on later pages, for a single month and when a genre or platfrom filter is on.
+  // The rolling "Past year" view never gets one, since it is not a calendar year.
   protected readonly gotyGame = computed<RankedGame | null>(() => {
     const f = this.filters();
     const games = this.visibleGames();
-    const eligible = f.period === 'yearly' && this.currentPage() === 1 && !f.genre && !f.platform;
+    const finishedYear = f.period === 'calendar-year' && !f.month && Number(f.year) < new Date().getFullYear();
+    const eligible = finishedYear && this.currentPage() === 1 && !f.genre && !f.platform;
     return eligible && games.length > 0 ? games[0] : null;
+  });
+
+
+  // the year in the banner title, only for a picked year (the rolling past year has no single year)
+  protected readonly gotyYear = computed<number | null>(() => {
+    const f = this.filters();
+    return f.period === 'calendar-year' ? Number(f.year) : null;
   });
 
   constructor() {
@@ -141,27 +148,27 @@ export class TopRatedPage {
       .subscribe(() => this.currentPage.set(1));
   }
 
-  // Fetches the candidate pool: page 1 first, then the remaining pages only if
-  // the filters really have that many games. Asking for a page past the end
-  // makes RAWG answer 404, which would fail the whole page for a small window
-  // like "Past week", so we read the total count from page 1 before asking.
-  private fetchPool(options: SearchGamesOptions): Observable<RawgGame[]> {
-    const page = (n: number) => this.rawg.searchGames('', { ...options, page: n, pageSize: POOL_PAGE_SIZE });
+  // // Fetches the candidate pool: page 1 first, then the remaining pages only if
+  // // the filters really have that many games. Asking for a page past the end
+  // // makes RAWG answer 404, which would fail the whole page for a small window
+  // // like "Past week", so we read the total count from page 1 before asking.
+  // private fetchPool(options: SearchGamesOptions): Observable<RawgGame[]> {
+  //   const page = (n: number) => this.rawg.searchGames('', { ...options, page: n, pageSize: POOL_PAGE_SIZE });
 
-    return page(1).pipe(
-      switchMap((first) => {
-        const firstGames = first.body?.results ?? [];
-        const total = first.body?.count ?? 0;
-        const pages = Math.min(POOL_PAGES, Math.ceil(total / POOL_PAGE_SIZE));
-        if (pages <= 1) return of(firstGames);
+  //   return page(1).pipe(
+  //     switchMap((first) => {
+  //       const firstGames = first.body?.results ?? [];
+  //       const total = first.body?.count ?? 0;
+  //       const pages = Math.min(POOL_PAGES, Math.ceil(total / POOL_PAGE_SIZE));
+  //       if (pages <= 1) return of(firstGames);
 
-        const rest = Array.from({ length: pages - 1 }, (_, i) => page(i + 2));
-        return forkJoin(rest).pipe(
-          map((responses) => [...firstGames, ...responses.flatMap((r) => r.body?.results ?? [])]),
-        );
-      }),
-    );
-  }
+  //       const rest = Array.from({ length: pages - 1 }, (_, i) => page(i + 2));
+  //       return forkJoin(rest).pipe(
+  //         map((responses) => [...firstGames, ...responses.flatMap((r) => r.body?.results ?? [])]),
+  //       );
+  //     }),
+  //   );
+  // }
 
   // Writes the filters into the URL, staying on the same route with new qurey 
   // params means the browser history gets an entry per change, so the back

@@ -1,10 +1,11 @@
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { map, Observable, shareReplay } from 'rxjs';
+import { forkJoin, map, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { RAWG_CONFIG } from '../config/api.config';
-import { RawgGamesResponse, RawgGenre, RawgGenresResponse, SearchGamesOptions } from '../models/game.model';
+import { RawgGame, RawgGamesResponse, RawgGenre, RawgGenresResponse, SearchGamesOptions } from '../models/game.model';
 import { RawgDeveloperDetail, RawgDevelopersResponse, SearchDevelopersOptions } from '../models/developer.model';
 import { RawgGameDetail } from '../models/game-detail.model';
+import { POOL_PAGE_SIZE, rankByWeightedRating, RankOptions } from '../utils/weighted-rating';
 
 @Service()
 export class RawgApiService {
@@ -74,6 +75,48 @@ export class RawgApiService {
       observe: 'response',
     });
   }
+
+  /**
+   * Same filters as searchGames, but instead of one page it returns a ranked, filtered list of games.
+   *
+   * It fetches a pool of candidates (up to 3 pages of 40 = 120 games, set rank.poolPages for fewer),
+   * then rankByWeightedRating filters out the games nobody rated and, unless rank.sort is false, orders the
+   * rest by a weighted score so a 5.0 from 3 votes does not beat a 4.6 from thousands.
+   *
+   *   searchGamesRanked('', { genres: 'action' })                 best rated action games from the pool
+   *   searchGamesRanked('mario', {}, { sort: false })             keep RAWG's relevance order, drop unrated games
+   *   searchGamesRanked('', options, { limit: 12, poolPages: 1 }) a short list from one request
+   *
+   * The result is one flat list (no RAWG page numbers), so callers page through it themselves.
+   * Which games end up in the pool depends on options.ordering, e.g. '-added' fills it with popular games.
+   *
+   * Page 1 is read first for the total count, because asking RAWG for a page past the end answers 404,
+   * which would fail the whole request for a small result set.
+   */
+  searchGamesRanked(
+    query: string,
+    options: SearchGamesOptions = {},
+    rank: RankOptions = {},
+  ): Observable<RawgGame[]> {
+    const maxPages = Math.min(Math.max(rank.poolPages ?? 3, 1), 3);
+    const page = (n: number) => this.searchGames(query, { ...options, page: n, pageSize: POOL_PAGE_SIZE });
+
+    return page(1).pipe(
+      switchMap((first) => {
+        const firstGames = first.body?.results ?? [];
+        const total = first.body?.count ?? 0;
+        const pages = Math.min(maxPages, Math.ceil(total / POOL_PAGE_SIZE));
+        if (pages <= 1) return of(firstGames);
+
+        const rest = Array.from({ length: pages - 1 }, (_, i) => page(i + 2));
+        return forkJoin(rest).pipe(
+          map((responses) => [...firstGames, ...responses.flatMap((r) => r.body?.results ?? [])]),
+        );
+      }),
+      map((pool) => rankByWeightedRating(pool, rank)),
+    );
+  }
+
 
   searchDevelopers(
     query: string,
