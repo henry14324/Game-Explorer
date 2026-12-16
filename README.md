@@ -29,6 +29,9 @@ The purpose of the application is to provide users with a web application that a
 
 ## Project Architecture
 
+## API
+The RAWG API was used for all game related informations. More information about the API can be found in https://api.rawg.io/docs/.
+
 ## Configuration Process
 Both RAWG API based-URL and API Keys are configured in the api.config.ts that has to be created. The file api.config.example.ts shows an example of how api.config.ts should look like with the user replacing the api_key field value with their own API key. An API Key interceptor was also made so that the API key is automatically added a specifc API endpoint request is sent out from our RAWG API service using the based-URL. 
 
