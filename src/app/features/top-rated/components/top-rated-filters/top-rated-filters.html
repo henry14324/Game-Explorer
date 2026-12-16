@@ -12,6 +12,28 @@
             </select>
         </div>
 
+        <!-- Only shown for "Specific year". The page fills in the last full year when this first appears. -->
+        @if (pickYear()) {
+            <div class="w-full sm:w-32">
+                <label for="filter-year" class="mb-1 block text-sm font-medium text-text-200">Year</label>
+                <select #year id="filter-year" class="field-control" (change)="onYear(year.value)">
+                    @for (y of years; track y) {
+                        <option [value]="y" [selected]="y === filters().year">{{ y }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="w-full sm:w-40">
+                <label for="filter-month" class="mb-1 block text-sm font-medium text-text-200">Month</label>
+                <select #month id="filter-month" class="field-control" (change)="onMonth(month.value)">
+                    @for (m of months(); track m.value) {
+                        <option [value]="m.value" [disabled]="m.disabled" [selected]="m.value === filters().month">{{ m.label }}</option>
+                    }
+                </select>
+            </div>
+        }
+
+
         <div class="w-full sm:w-48">
             <label for="filter-genre" class="mb-1 block text-sm font-medium text-text-200">Genre</label>
             <select #genre id="filter-genre" class="field-control" (change)="onGenre(genre.value)">

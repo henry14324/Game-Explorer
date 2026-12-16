@@ -114,8 +114,10 @@
                                     @if (link.path) {
                                         <a
                                             [routerLink]="link.path"
+                                            [queryParams]="link.queryParams"
                                             routerLinkActive="bg-bg-200 font-bold"
                                             ariaCurrentWhenActive="page"
+                                            [routerLinkActiveOptions]="{ exact: true }"
                                             class="block rounded-md px-3 py-2 text-sm text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100"
                                         >
                                             {{ link.label }}
@@ -129,6 +131,60 @@
                                             {{ link.label }}
                                             <span class="rounded-full border border-bg-300 px-1.5 text-xs">Soon</span>
                                         </span>
+                                    }
+                                </li>
+                            }
+                            <!-- Genre accordion, only inside the Games menu. Each genre goes to /top-rated?genre=<slug>-->
+                            @if (group.id === 'games') {
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100"
+                                        aria-controls="nav-genre-list"
+                                        [attr.aria-expanded]="genreOpen()"
+                                        (click)="toggleGenre()"
+                                    >
+                                        Genre
+                                        <svg 
+                                            class="h-4 w-4 transition-transform"
+                                            [class.rotate-180]="genreOpen()"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M6 916 6 6-6" />
+                                        </svg>
+                                    </button>
+                                    @if (genreOpen()) {
+                                        <ul id="nav-genre-list" class="mt-1 ml-3 max-h-64 space-y-1 overflow-y-auto border-l border-bg-300 pl-2">
+                                            @let genreList = genres();
+                                            @if (genreList === null) {
+                                                <li class="px-3 py-2 text-sm text-text-200">Loading genres...</li>
+                                            }
+                                            @else if (genreList.length === 0) {
+                                                <li class="px-3 py-2 text-sm text-text-200">Genres unavailable</li>
+                                            }
+                                            @else {
+                                                @for (genre of genreList; track genre.slug) {
+                                                    <li>
+                                                        <a
+                                                            routerLink="/top-rated"
+                                                            [queryParams]="{ genre: genre.slug }"
+                                                            routerLinkActive="bg-bg-200 font-bold"
+                                                            ariaCurrentWhenActive="page"
+                                                            [routerLinkActiveOptions]="{ exact: true }"
+                                                            class="block rounded-md px-3 py-2 text-sm text-text-100 outline-none transition hover:bg-bg-200 focus-visible:ring-2 focus-visible:ring-primary-100"
+                                                        >
+                                                            {{ genre.name }}
+                                                        </a>
+                                                    </li>
+                                                }
+                                            }
+                                        </ul>
                                     }
                                 </li>
                             }

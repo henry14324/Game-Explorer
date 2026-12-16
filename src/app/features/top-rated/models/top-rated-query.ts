@@ -1,4 +1,4 @@
-import { RawgGame, SearchGamesOptions } from '../../../core/models/game.model';
+import { SearchGamesOptions } from '../../../core/models/game.model';
 
 /**
  * Just a quick note on the api and it's key API limination 
@@ -16,7 +16,8 @@ import { RawgGame, SearchGamesOptions } from '../../../core/models/game.model';
  * "New releases only" simply limits the choices to windows that make sense.
  */
 
-export type TopRatedPeriod = 'weekly' | 'monthly' | 'yearly' | 'all-time';
+// 'yearly' is the rolling past 365 days, 'calendar-year' is a year the user picks (2019, and optionally a month)
+export type TopRatedPeriod = 'weekly' | 'monthly' | 'yearly' | 'all-time' | 'calendar-year';
 export type TopRatedScope = 'all' | 'new';
 
 
@@ -29,6 +30,10 @@ export interface TopRatedFilterState {
     genre: string;
     // RAWG parent platform id (PC, PlayStation, Xbox, Nintendo), empty means any
     platform: string;
+    // Only used when period is 'calendar-year'. year is like "2019", month is "1" to "12",
+    // and an empty month means the whole year. Both are empty for every other period.
+    year: string;
+    month: string;
 }
 
 // 10 games per page
@@ -38,23 +43,26 @@ export const PAGE_SIZE = 10;
 // and ranks that deep stop meaning anything bc RAWG sorts by average rating. which gets noisy with few votes
 export const MAX_RANKED = 100;
 
-// RAWG allows at most 40 results per request
-export const POOL_PAGE_SIZE = 40;
+// // RAWG allows at most 40 results per request
+// export const POOL_PAGE_SIZE = 40;
 
-// 3 requests of 40 = a pool of 120 candidates to re-rank
-export const POOL_PAGES = 3;
+// // 3 requests of 40 = a pool of 120 candidates to re-rank
+// export const POOL_PAGES = 3;
 
 export const DEFAULT_FILTERS: TopRatedFilterState = {
   scope: 'all',
   period: 'all-time',
   genre: '',
   platform: '',
+  year: '',
+  month: '',
 };
 
 export const PERIOD_OPTIONS: { value: TopRatedPeriod; label: string }[] = [
   { value: 'weekly', label: 'Past week' },
   { value: 'monthly', label: 'Past month' },
   { value: 'yearly', label: 'Past year' },
+  { value: 'calendar-year', label: 'Specific year' },
   { value: 'all-time', label: 'All time' },
 ];
 
@@ -66,6 +74,39 @@ export const NEW_PERIODS: readonly TopRatedPeriod[] = ['weekly', 'monthly'];
 export function periodOptionsFor(scope: TopRatedScope): { value: TopRatedPeriod; label: string }[] {
     return scope === 'new' ? PERIOD_OPTIONS.filter((o) => NEW_PERIODS.includes(o.value)) : PERIOD_OPTIONS;
 }
+
+// The oldest year in the year dropdown, before this RAWG has very few games with any ratings
+const FIRST_YEAR = 1990;
+
+const YEAR_FORMAT = /^\d{4}$/;
+const MONTH_FORMAT = /^([1-9]|1[0-2])$/;
+
+// Newest year first, so the dropdown opens on the most recent years
+export function yearOptions(): string[] {
+  const last = new Date().getFullYear();
+  return Array.from({ length: last - FIRST_YEAR + 1 }, (_, i) => String(last - i));
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+// "Whole year" plus the 12 months. In the current year the months that have not
+// happened yet are disabled, because nothing can be released in them.
+export function monthOptionsFor(year: string): { value: string; label: string; disabled: boolean }[] {
+  const now = new Date();
+  const isThisYear = Number(year) === now.getFullYear();
+  return [
+    { value: '', label: 'Whole year', disabled: false },
+    ...MONTH_NAMES.map((label, i) => ({
+      value: String(i + 1),
+      label,
+      disabled: isThisYear && i > now.getMonth(),
+    })),
+  ];
+}
+
 
 // Genres are not listed here, cause the page loads them from RawgApiService.getGenres()
 // (GET /genres), so the dropdown always matches RAWG and the slugs are valid
@@ -112,6 +153,15 @@ function dateRange(f: TopRatedFilterState): string | undefined {
             return `${toIsoDate(daysAgo(30, today))},${toIsoDate(today)}`
         case 'yearly':
             return `${toIsoDate(daysAgo(365, today))},${toIsoDate(today)}`;
+        case 'calendar-year': {
+            // normalizeFilters guarantees a valid year (and a valid month or none) by this point
+            // new Date(year, month, 0) is the last day of the month before "month", a handy way to get a month end.
+            const year = Number(f.year);
+            const start = f.month ? new Date(year, Number(f.month) - 1, 1) : new Date(year, 0, 1);
+            const end = f.month ? new Date(year, Number(f.month), 0) : new Date(year, 11, 31);
+            // same rule as the other windows, never ask for dates in the future
+            return `${toIsoDate(start)},${toIsoDate(end > today ? today : end)}`;
+        }
         case 'all-time':
             return undefined;
     }
@@ -119,11 +169,30 @@ function dateRange(f: TopRatedFilterState): string | undefined {
 
 // this keeps the filters valid when one control changes another one's options
 export function normalizeFilters(f: TopRatedFilterState): TopRatedFilterState {
-  if (f.scope === 'new' && !NEW_PERIODS.includes(f.period)) {
-    return { ...f, period: 'weekly' }; // past year / all time make no sense for "new"
+  let next = f;
+
+  if (next.scope === 'new' && !NEW_PERIODS.includes(next.period)) {
+    next = { ...next, period: 'weekly' }; // past year / all time / a picked year make no sense for "new"
   }
-  return f;
+
+  // year and month only mean something for a picked year, so every other period clears them
+  if (next.period !== 'calendar-year') {
+    return next.year || next.month ? { ...next, year: '', month: '' } : next;
+  }
+
+  const now = new Date();
+  const yearOk =
+    YEAR_FORMAT.test(next.year) && Number(next.year) >= FIRST_YEAR && Number(next.year) <= now.getFullYear();
+  // a missing or invalid year falls back to the last COMPLETE year, since the current one is still filling up
+  const year = yearOk ? next.year : String(now.getFullYear() - 1);
+
+  const monthOk =
+    MONTH_FORMAT.test(next.month) &&
+    !(Number(year) === now.getFullYear() && Number(next.month) > now.getMonth() + 1);
+
+  return { ...next, year, month: monthOk ? next.month : '' };
 }
+
 
 /**
  * Turns UI filters into the options our shared service already understands.
@@ -146,42 +215,42 @@ export function toSearchOptions(f: TopRatedFilterState): SearchGamesOptions {
     };
 }
 
-/**
- * Ranks a pool of games by a weighted rating (a Bayesian average, the same
- * idea IMDb uses for its Top 250):
- *
- *   score = (votes * rating + m * overallAverage) / (votes + m)
- *
- * - overallAverage: the mean rating of the pool, so a game with few votes is
- *   pulled toward "average" instead of keeping a lucky 5.0.
- * - m: how many votes a game needs before its own rating counts more than the
- *   overall average. We use the pool's median vote count, so it adapts: a pool
- *   of famous games asks for many votes, a pool of last week's releases (where
- *   everything has few votes) asks for few. The floor of 5 stops a tiny pool
- *   from trusting 1 or 2 votes.
- *
- * Games with no ratings are dropped, they cannot be "top rated".
- * here is the link for more reading on the formula: https://globalcalcs.com/en/math/bayesian-weighted-rating/?r=8.5&v=50000&c=7&m=25000 
- */
-// without this I was getting very weird result for the top rated game, so I am using my custom formula from IMDb
-export function rankByWeightedRating(pool: RawgGame[]): RawgGame[] {
-  const rated = pool.filter((g) => (g.ratings_count ?? 0) > 0 && g.rating > 0);
-  if (rated.length === 0) return [];
+// /**
+//  * Ranks a pool of games by a weighted rating (a Bayesian average, the same
+//  * idea IMDb uses for its Top 250):
+//  *
+//  *   score = (votes * rating + m * overallAverage) / (votes + m)
+//  *
+//  * - overallAverage: the mean rating of the pool, so a game with few votes is
+//  *   pulled toward "average" instead of keeping a lucky 5.0.
+//  * - m: how many votes a game needs before its own rating counts more than the
+//  *   overall average. We use the pool's median vote count, so it adapts: a pool
+//  *   of famous games asks for many votes, a pool of last week's releases (where
+//  *   everything has few votes) asks for few. The floor of 5 stops a tiny pool
+//  *   from trusting 1 or 2 votes.
+//  *
+//  * Games with no ratings are dropped, they cannot be "top rated".
+//  * here is the link for more reading on the formula: https://globalcalcs.com/en/math/bayesian-weighted-rating/?r=8.5&v=50000&c=7&m=25000 
+//  */
+// // without this I was getting very weird result for the top rated game, so I am using my custom formula from IMDb
+// export function rankByWeightedRating(pool: RawgGame[]): RawgGame[] {
+//   const rated = pool.filter((g) => (g.ratings_count ?? 0) > 0 && g.rating > 0);
+//   if (rated.length === 0) return [];
 
-  const counts = rated.map((g) => g.ratings_count ?? 0).sort((a, b) => a - b);
-  const median = counts[Math.floor(counts.length / 2)];
-  const m = Math.max(5, median);
-  const overallAverage = rated.reduce((sum, g) => sum + g.rating, 0) / rated.length;
+//   const counts = rated.map((g) => g.ratings_count ?? 0).sort((a, b) => a - b);
+//   const median = counts[Math.floor(counts.length / 2)];
+//   const m = Math.max(5, median);
+//   const overallAverage = rated.reduce((sum, g) => sum + g.rating, 0) / rated.length;
 
-  return rated
-    .map((game) => {
-      const votes = game.ratings_count ?? 0;
-      return { game, score: (votes * game.rating + m * overallAverage) / (votes + m) };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, MAX_RANKED)
-    .map((entry) => entry.game);
-}
+//   return rated
+//     .map((game) => {
+//       const votes = game.ratings_count ?? 0;
+//       return { game, score: (votes * game.rating + m * overallAverage) / (votes + m) };
+//     })
+//     .sort((a, b) => b.score - a.score)
+//     .slice(0, MAX_RANKED)
+//     .map((entry) => entry.game);
+// }
 
 
 // Always shown in the filter bar, because the order is not just "highest number first". 
@@ -194,6 +263,7 @@ export function periodNote(f: TopRatedFilterState): string | null {
     case 'weekly':
     case 'monthly':
     case 'yearly':
+    case 'calendar-year':
       return 'These periods filter by release date. You are seeing the best rated games released in that window, not games whose ratings rose during it. Short windows have few games, so ratings there are based on fewer votes.';
     case 'all-time':
       return null;

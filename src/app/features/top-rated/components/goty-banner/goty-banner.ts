@@ -12,4 +12,8 @@ import { RouterLink } from '@angular/router';
 export class GotyBanner {
   // the page passes the rank 1 game from the "Past year" view
   readonly game = input.required<RankedGame>();
+
+  // The picked year, like 2019, so the banner can say "Game of the Year 2019".
+  // It is null for the rolling "Past year" view, which has no single calendar year.
+  readonly year = input<number | null>(null);
 }
