@@ -4,7 +4,9 @@ import {
   PLATFORM_OPTIONS,
   TopRatedFilterState,
   TopRatedPeriod,
+  monthOptionsFor,
   periodOptionsFor,
+  yearOptions,
 } from '../../models/top-rated-query';
 
 // this is presentational since it receives the current filters and only reports
@@ -31,23 +33,43 @@ export class TopRatedFilters {
 
   protected readonly platforms = PLATFORM_OPTIONS;
 
+  // newest first, built once because the list only changes when the year does
+  protected readonly years = yearOptions();
+
   // "New releases only" removes the long periods, so the list depends on scope.
   protected readonly periods = computed(() => periodOptionsFor(this.filters().scope));
   protected readonly newOnly = computed(() => this.filters().scope === 'new');
+
+  // the year and month selects only show for "Specific year"
+  protected readonly pickYear = computed(() => this.filters().period === 'calendar-year');
+
+  // months that have not happened yet are disabled when the picked year is the current one
+  protected readonly months = computed(() => monthOptionsFor(this.filters().year));
 
   protected onPeriod(value: string): void {
     this.filtersChange.emit({ period: value as TopRatedPeriod });
   }
 
+  protected onYear(value: string): void {
+    this.filtersChange.emit({ year: value });
+  }
+
+  protected onMonth(value: string): void {
+    this.filtersChange.emit({ month: value });
+  }
+
   protected onGenre(value: string): void {
     this.filtersChange.emit({ genre: value });
   }
+
   protected onPlatform(value: string): void {
     this.filtersChange.emit({ platform: value });
   }
+
   protected onNewOnly(checked: boolean): void {
     this.filtersChange.emit({ scope: checked ? 'new' : 'all' });
   }
+
   protected onReset(): void {
     this.resetFilters.emit();
   }

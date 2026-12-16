@@ -1,6 +1,8 @@
-<!--The Game of the Year banner above the list. The page only shows it for the Past year view, on page 1, with no genre or platform filter. -->
+<!-- The Game of the Year banner above the list. The page shows it on page 1, with no genre or platform filter, for the 
+     Past year view and for a picked year that is already over (a whole year, not a single month).
+     When a year is picked, the page passes it in so the title can say "Game of the Year 2019". -->
 <section
-  aria-label="Game of the Year"
+  [attr.aria-label]="year() ? 'Game of the Year ' + year() : 'Game of the Year'"
   class="flex flex-col gap-4 rounded-xl border-2 border-accent-100 bg-bg-100 p-4 shadow-md sm:flex-row sm:items-center sm:p-6">
 
   <div class="flex h-40 w-full items-center justify-center rounded-lg bg-bg-300 text-sm text-text-200 sm:h-32 sm:w-52 sm:shrink-0">
@@ -11,14 +13,21 @@
       Image
     }
   </div>
-
+  
   <div class="min-w-0 flex-1">
     <p class="inline-block rounded-full bg-accent-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
-      Game of the Year
+      {{ year() ? 'Game of the Year ' + year() : 'Game of the Year' }}
     </p>
     <h2 class="mt-2 font-display text-3xl font-bold text-text-100">
       <a [routerLink]="['/game', game().id]" class="hover:underline focus-visible:underline">{{ game().title }}</a>
     </h2>
-    <p class="mt-1 text-text-200">The highest rated game of the year, with an average player rating of {{ game().rating | number: '1.1-1' }}.</p>
+    <p class="mt-1 text-text-200">
+      @if (year(); as y) {
+        The highest rated game released in {{ y }}, with an average player rating of {{ game().rating | number: '1.1-1' }}.
+      }
+      @else {
+        The highest rated game of the past year, with an average player rating of {{ game().rating | number: '1.1-1' }}.
+      }
+    </p>
   </div>
 </section>
