@@ -60,24 +60,24 @@ describe('GameActions', () => {
       await render();
 
       await click(star());
-      expect(session.getUserFavourites().game_ids).toEqual([GAME_ID]);
+      expect(session.getUserFavourites().gameIds).toEqual([GAME_ID]);
       expect(star().getAttribute('aria-pressed')).toBe('true');
       expect(star().getAttribute('aria-label')).toBe('Remove from favourites');
 
       await click(star());
-      expect(session.getUserFavourites().game_ids).toEqual([]);
+      expect(session.getUserFavourites().gameIds).toEqual([]);
       expect(star().getAttribute('aria-pressed')).toBe('false');
     });
 
     it('starts filled when the game is already a favourite', async () => {
-      await render({ prep: (s) => s.updateUserFavourites({ name: FAVOURITES, game_ids: [GAME_ID] }) });
+      await render({ prep: (s) => s.updateUserFavourites({ name: FAVOURITES, gameIds: [GAME_ID] }) });
       expect(star().getAttribute('aria-pressed')).toBe('true');
     });
 
     it('keeps other favourites when toggling', async () => {
-      await render({ prep: (s) => s.updateUserFavourites({ name: FAVOURITES, game_ids: [1] }) });
+      await render({ prep: (s) => s.updateUserFavourites({ name: FAVOURITES, gameIds: [1] }) });
       await click(star());
-      expect(session.getUserFavourites().game_ids).toEqual([1, GAME_ID]);
+      expect(session.getUserFavourites().gameIds).toEqual([1, GAME_ID]);
     });
   });
 
@@ -93,9 +93,9 @@ describe('GameActions', () => {
     it('lists collections but not Favourites', async () => {
       await render({
         prep: (s) => {
-          s.updateUserFavourites({ name: FAVOURITES, game_ids: [1] });
-          s.updateUserCollection({ name: 'Backlog', game_ids: [] });
-          s.updateUserCollection({ name: 'Co-op', game_ids: [] });
+          s.updateUserFavourites({ name: FAVOURITES, gameIds: [1] });
+          s.updateUserCollection({ name: 'Backlog', gameIds: [] });
+          s.updateUserCollection({ name: 'Co-op', gameIds: [] });
         },
       });
       await click(plus());
@@ -109,19 +109,19 @@ describe('GameActions', () => {
     });
 
     it('adds the game to the chosen collection and stays open', async () => {
-      await render({ prep: (s) => s.updateUserCollection({ name: 'Backlog', game_ids: [3] }) });
+      await render({ prep: (s) => s.updateUserCollection({ name: 'Backlog', gameIds: [3] }) });
       await click(plus());
       await click(item('Backlog'));
 
-      expect(session.getUserCollection('Backlog').game_ids).toEqual([3, GAME_ID]);
+      expect(session.getUserCollection('Backlog').gameIds).toEqual([3, GAME_ID]);
       expect(menu()).toBeTruthy();
     });
 
     it('marks collections that already contain the game', async () => {
       await render({
         prep: (s) => {
-          s.updateUserCollection({ name: 'Backlog', game_ids: [GAME_ID] });
-          s.updateUserCollection({ name: 'Co-op', game_ids: [] });
+          s.updateUserCollection({ name: 'Backlog', gameIds: [GAME_ID] });
+          s.updateUserCollection({ name: 'Co-op', gameIds: [] });
         },
       });
       await click(plus());
@@ -131,10 +131,10 @@ describe('GameActions', () => {
     });
 
     it('removes the game when its collection is clicked again, keeping the others', async () => {
-      await render({ prep: (s) => s.updateUserCollection({ name: 'Backlog', game_ids: [3, GAME_ID] }) });
+      await render({ prep: (s) => s.updateUserCollection({ name: 'Backlog', gameIds: [3, GAME_ID] }) });
       await click(plus());
       await click(item('Backlog'));
-      expect(session.getUserCollection('Backlog').game_ids).toEqual([3]);
+      expect(session.getUserCollection('Backlog').gameIds).toEqual([3]);
     });
 
     describe('creating a collection', () => {
@@ -143,7 +143,7 @@ describe('GameActions', () => {
         await click(plus());
         await submitNewName('  Speedruns ');
 
-        expect(session.getUserCollection('Speedruns').game_ids).toEqual([GAME_ID]);
+        expect(session.getUserCollection('Speedruns').gameIds).toEqual([GAME_ID]);
         expect(menu()).toBeNull();
       });
 
@@ -159,14 +159,14 @@ describe('GameActions', () => {
         await click(plus());
         await submitNewName('favourites');
         expect(session.getUserCollections()).toEqual([]);
-        expect(session.getUserFavourites().game_ids).toEqual([]);
+        expect(session.getUserFavourites().gameIds).toEqual([]);
       });
 
       it('adds to an existing collection without removing the game from it', async () => {
-        await render({ prep: (s) => s.updateUserCollection({ name: 'Backlog', game_ids: [GAME_ID] }) });
+        await render({ prep: (s) => s.updateUserCollection({ name: 'Backlog', gameIds: [GAME_ID] }) });
         await click(plus());
         await submitNewName('backlog');
-        expect(session.getUserCollection('Backlog').game_ids).toEqual([GAME_ID]);
+        expect(session.getUserCollection('Backlog').gameIds).toEqual([GAME_ID]);
         expect(session.getUserCollections()).toHaveLength(1);
       });
     });

@@ -56,8 +56,8 @@ describe('Library', () => {
   }
 
   function seedLibrary(): void {
-    session.updateUserFavourites({ name: FAVOURITES, game_ids: [1, 2] });
-    session.updateUserCollection({ name: 'Backlog', game_ids: [3, 1] });
+    session.updateUserFavourites({ name: FAVOURITES, gameIds: [1, 2] });
+    session.updateUserCollection({ name: 'Backlog', gameIds: [3, 1] });
   }
 
   const carousels = () => Array.from(el.querySelectorAll('app-game-carousel')) as HTMLElement[];
@@ -91,7 +91,7 @@ describe('Library', () => {
     });
 
     it('is not shown once a collection exists, even an empty one', async () => {
-      session.updateUserCollection({ name: 'Backlog', game_ids: [] });
+      session.updateUserCollection({ name: 'Backlog', gameIds: [] });
       await render();
       expect(el.textContent).not.toContain('Your library is empty');
       expect(carousels()).toHaveLength(2);
@@ -127,7 +127,7 @@ describe('Library', () => {
     });
 
     it('skips games that fail to load', async () => {
-      session.updateUserFavourites({ name: FAVOURITES, game_ids: [1, 99] });
+      session.updateUserFavourites({ name: FAVOURITES, gameIds: [1, 99] });
       await render();
       expect(titles(favourites())).toEqual(['Alpha']);
     });
