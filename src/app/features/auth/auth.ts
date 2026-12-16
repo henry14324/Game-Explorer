@@ -1,6 +1,6 @@
 import { NgModule, Component,inject,signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import { Route, ActivatedRoute, Router} from '@angular/router';
 import { passwordsMatch } from '../../shared/validators/password-match';
 import { usernameAvailable } from '../../shared/validators/username-available';
 import { AuthService } from '../../core/services/auth.service';

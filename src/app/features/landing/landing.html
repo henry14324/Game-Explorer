@@ -44,7 +44,8 @@
     <div class="bg-bg-200 py-4">
         <app-game-carousel
         title="Top of the month"
-        link="/top-rated"
+        link='/top-rated'
+        [params]="{period: 'monthly'}"
         [games]="topMonth().games"
         [status]="topMonth().status"
         emptyText="Nothing found for this week."
@@ -54,7 +55,7 @@
     <div class="bg-primary-solid/10 py-4">
         <app-game-carousel
         title="Your library"
-        link="/library"
+        link='/library'
         [games]="library().games"
         [status]="library().status"
         [emptyText]="libraryEmpty()"
@@ -64,7 +65,8 @@
     <div class="bg-bg-200 py-4">
         <app-game-carousel
         title="New releases"
-        link="/new"
+        link='/top-rated'
+        [params]="{view: 'new',period: 'weekly'}"
         [games]="newReleases().games"
         [status]="newReleases().status"
         emptyText="No new releases found."
