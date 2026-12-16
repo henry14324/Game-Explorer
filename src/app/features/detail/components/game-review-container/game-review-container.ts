@@ -22,11 +22,13 @@ export class GameReviewContainer {
   readonly mode = input<ReviewContainerMode>('GAME_MODE');
 
   readonly isLoggedIn = this.userSessionService.isLoggedIn;
-  readonly username = this.userSessionService.user()?.username;
-
+  readonly username = computed(() => this.userSessionService.user()?.username ?? null);
   readonly reviews = computed(() => {
+    const currentUser = this.username();
     if (this.mode() === 'USER_MODE') {
-      return this.username ? this.reviewService.getReviewsByUsername(this.username).slice().reverse() : [];
+      return currentUser
+        ? this.reviewService.getReviewsByUsername(currentUser).slice().reverse()
+        : [];
     }
 
     const id = this.gameId();
@@ -39,7 +41,7 @@ export class GameReviewContainer {
 
   readonly currentUserReview = computed<Review | null>(() => {
     return (
-      this.reviews().find((item) => item.username === this.username && item.gameId === this.gameId()) ?? null
+      this.reviews().find((item) => item.username === this.username() && item.gameId === this.gameId()) ?? null
     );
   });
 
@@ -76,14 +78,15 @@ export class GameReviewContainer {
 
     const id = this.gameId();
     const gamename = this.gameName();
-    if (!this.username || id === undefined || gamename == undefined) {
+    const currentUsername = this.username()
+    if (currentUsername == undefined || id == undefined || gamename == undefined) {
       console.error('Missing username or gameId when submitting review');
       return;
     }
 
     const payload: Review = {
       gameId: id,
-      username: this.username,
+      username: currentUsername,
       review: this.reviewTextDraft().trim(),
       rating: this.ratingDraft(),
       gameName: gamename
@@ -101,7 +104,7 @@ export class GameReviewContainer {
   }
 
   deleteReview(item: Review): void {
-    if (!this.username || item.username !== this.username) {
+    if (item.username !== this.username()) {
       return;
     }
 

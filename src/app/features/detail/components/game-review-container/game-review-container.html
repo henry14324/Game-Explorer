@@ -20,7 +20,7 @@
     </p>
   }
 
-  @if (mode() === 'GAME_MODE' && isWriting() && this.username; as username) {
+  @if (mode() === 'GAME_MODE' && isWriting() && this.username(); as username) {
     <form
       (submit)="submitReview($event)"
       class="flex flex-col gap-3 rounded-lg border border-bg-300 bg-bg-100 p-4"
@@ -78,7 +78,7 @@
         <app-game-review
           [review]="item"
           [mode]="mode()"
-          [canDelete]="isLoggedIn() && item.username === username"
+          [canDelete]="isLoggedIn() && item.username === this.username()"
           (deleteClick)="deleteReview($event)"
         />
       }
