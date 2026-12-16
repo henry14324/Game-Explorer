@@ -1,10 +1,12 @@
 import { Component, ElementRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { every, filter, single } from 'rxjs';
+import { catchError, every, filter, of, single } from 'rxjs';
 import { SearchBar } from '../search-bar/search-bar';
 import { MenuName, NavGroup, NavLink } from './models/nav-menu';
 import { UserSessionService } from '../../core/services/user-session.service'
+import { RawgApiService } from '../../core/services/rawg-api.service';
+import { RawgGenre } from '../../core/models/game.model';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, SearchBar],
@@ -20,6 +22,7 @@ import { UserSessionService } from '../../core/services/user-session.service'
 export class AppNav {
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly router = inject(Router);
+    private readonly rawg = inject(RawgApiService);
     protected readonly session = inject(UserSessionService);
     protected readonly appName = 'Game Explorer';
 
@@ -33,9 +36,8 @@ export class AppNav {
             id: 'games', 
             label: 'Games', 
             links: [
-                { label: 'New', path: null },
+                { label: 'New', path: '/top-rated', queryParams: { view: 'new' } },
                 { label: 'Top Rated', path: '/top-rated' },
-                { label: 'Genre', path: null },
             ],
         },
     ];
@@ -44,9 +46,17 @@ export class AppNav {
         { label: 'My profile', path: '/profile' },
     ];
 
+    // Same list the top rated page uses for its genre filter, so the names and slugs always match.
+    // null = still loading, [] = the request failed (the menu then says genres are unavailable).
+    protected readonly genres = toSignal(
+        this.rawg.getGenres().pipe(catchError(() => of<RawgGenre[]>([]))), 
+        { initialValue: null },
+    );
+
     protected readonly mobileOpen = signal(false);
     protected readonly searchOpen = signal(false);
     protected readonly openMenu = signal<MenuName | null>(null);
+    protected readonly genreOpen = signal(false);
 
     constructor() {
         // whenever the route chnages, close the menus so they never stay open on the next page
@@ -63,22 +73,30 @@ export class AppNav {
         this.mobileOpen.update((open) => !open);
         this.searchOpen.set(false);
         this.openMenu.set(null);
+        this.genreOpen.set(false);
     }
 
     protected toggleSearch(): void {
         this.searchOpen.update((open) => !open);
         this.mobileOpen.set(false);
         this.openMenu.set(null);
+        this.genreOpen.set(false);
   }
 
     protected toggleMenu(menu: MenuName): void {
         this.openMenu.update((current) => (current === menu ? null : menu));
+        this.genreOpen.set(false);
+    }
+
+    protected toggleGenre(): void {
+        this.genreOpen.update((open) => !open);
     }
 
     protected closeAll(): void {
         this.mobileOpen.set(false);
         this.searchOpen.set(false);
         this.openMenu.set(null);
+        this.genreOpen.set(false);
     }
 
     protected logout(): void {

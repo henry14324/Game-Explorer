@@ -1,7 +1,8 @@
 // this is the class for the top-rated page, it owns the filter state, makes the one RAWG request and hands the mapped games to the child components
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { RawgGame, RawgGenre, SearchGamesOptions } from '../../../../core/models/game.model';
 import { RawgApiService } from '../../../../core/services/rawg-api.service';
@@ -14,15 +15,13 @@ import {
   DEFAULT_FILTERS,
   MAX_RANKED,
   PAGE_SIZE,
-  POOL_PAGES,
-  POOL_PAGE_SIZE,
   RANKING_NOTE,
   TopRatedFilterState,
   normalizeFilters,
   periodNote,
-  rankByWeightedRating,
   toSearchOptions,
 } from '../../models/top-rated-query';
+import { filtersFromQuery, filtersToQuery } from '../../models/top-rated-url';
 
 // one union rather then three boolean (isLoading, hasError, data) so the page can never be in a contradictory state like "loading and failed"
 type PageState =
@@ -50,7 +49,9 @@ function friendlyError(err: unknown): string {
   templateUrl: './top-rated-page.html',
 })
 export class TopRatedPage {
-  private readonly rawg = inject(RawgApiService);
+ private readonly rawg = inject(RawgApiService);
+ private readonly route = inject(ActivatedRoute); 
+ private readonly router = inject(Router);
 
   // Genres for the filter dropdown. If this request fails we fall back to an
   // empty list. The filter still works with "All genres", and the rankings
@@ -60,14 +61,22 @@ export class TopRatedPage {
     { initialValue: [] as RawgGenre[] },
   );
 
-  // all filters live in one signal so a single change tiggers a single request
-  protected readonly filters = signal<TopRatedFilterState>(DEFAULT_FILTERS);
+  // The filters are read from the URL, the URL is the single source of truth.
+  // The dropdowns and the nav links never set this directly, they change the
+  // URL (see updateUrl below) and this signal follows. That way the page, the
+  // address bar, the back button and shared links can never disagree.
+  // queryParamMap emits right away on subscribe, so requireSync is safe, and it
+  // also means opening /top-rated?genre=action fetches the right games on the very first request.
+  protected readonly filters = toSignal(
+    this.route.queryParamMap.pipe(map(filtersFromQuery)),
+    { requireSync: true },
+  );
   protected readonly currentPage = signal(1);
 
   // bumping this re-runs the request with identical filters (the Try again button)
   private readonly attempt = signal(0);
 
-  // this everything the request depends on in on value. toObervable then 
+  // this everything the request depends on in one value. toObervable then 
   // switchMap cancels the in-flight request when filters change quickly, so an
   // old slow respone can never overwrite a newer one
   private readonly request = computed(() => ({
@@ -78,10 +87,10 @@ export class TopRatedPage {
   protected readonly state = toSignal(
     toObservable(this.request).pipe(
       switchMap(({ options }) =>
-        // fetchPool gets the candidate games, rankByWeightedRating orders them
+        // searchGamesRanked gets the candidate games and orders them by the weighted score,
         // so a 5.0 from a handful of ratings can not beat a 4.6 from thousands
-        this.fetchPool(options).pipe(
-          map((pool): PageState => ({ status: 'ready', ranked: rankByWeightedRating(pool) })),
+        this.rawg.searchGamesRanked('', options, { limit: MAX_RANKED }).pipe(
+          map((ranked): PageState => ({ status: 'ready', ranked })),
           catchError((err) => of<PageState>({ status: 'error', message: friendlyError(err) })),
           startWith(LOADING), // shows the skeleton the moment a request starts
         ),
@@ -112,43 +121,65 @@ export class TopRatedPage {
     return s.status === 'ready' ? Math.max(1, Math.ceil(s.ranked.length / PAGE_SIZE)) : 1;
   });
 
-  // goty banner, the rank 1 game of the past year view, it only makes sense for the overall winner, so it hides on later pages and when a 
-  // genre or platfrom filter is on
+  // goty banner, the rank 1 game of a picked calendar year. It only shows for a year that is already over
+  // (the current year is still being played, so it has no winner yet), and it only makes sense for the
+  // overall winner, so it hides on later pages, for a single month and when a genre or platfrom filter is on.
+  // The rolling "Past year" view never gets one, since it is not a calendar year.
   protected readonly gotyGame = computed<RankedGame | null>(() => {
     const f = this.filters();
     const games = this.visibleGames();
-    const eligible = f.period === 'yearly' && this.currentPage() === 1 && !f.genre && !f.platform;
+    const finishedYear = f.period === 'calendar-year' && !f.month && Number(f.year) < new Date().getFullYear();
+    const eligible = finishedYear && this.currentPage() === 1 && !f.genre && !f.platform;
     return eligible && games.length > 0 ? games[0] : null;
   });
 
 
-  // Fetches the candidate pool: page 1 first, then the remaining pages only if
-  // the filters really have that many games. Asking for a page past the end
-  // makes RAWG answer 404, which would fail the whole page for a small window
-  // like "Past week", so we read the total count from page 1 before asking.
-  private fetchPool(options: SearchGamesOptions): Observable<RawgGame[]> {
-    const page = (n: number) => this.rawg.searchGames('', { ...options, page: n, pageSize: POOL_PAGE_SIZE });
+  // the year in the banner title, only for a picked year (the rolling past year has no single year)
+  protected readonly gotyYear = computed<number | null>(() => {
+    const f = this.filters();
+    return f.period === 'calendar-year' ? Number(f.year) : null;
+  });
 
-    return page(1).pipe(
-      switchMap((first) => {
-        const firstGames = first.body?.results ?? [];
-        const total = first.body?.count ?? 0;
-        const pages = Math.min(POOL_PAGES, Math.ceil(total / POOL_PAGE_SIZE));
-        if (pages <= 1) return of(firstGames);
-
-        const rest = Array.from({ length: pages - 1 }, (_, i) => page(i + 2));
-        return forkJoin(rest).pipe(
-          map((responses) => [...firstGames, ...responses.flatMap((r) => r.body?.results ?? [])]),
-        );
-      }),
-    );
+  constructor() {
+    // Any change to the URL filters (a dropdown, a nav link, the back button)
+    // goes back to page 1, otherwise page 7 of one filter may not exist under the next one.
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.currentPage.set(1));
   }
 
-  // any filter chnage goes back to page 1, otherwise page 7 of one filter may not exist under the next one
-  // normalizeFilters keeps the combo valid
+  // // Fetches the candidate pool: page 1 first, then the remaining pages only if
+  // // the filters really have that many games. Asking for a page past the end
+  // // makes RAWG answer 404, which would fail the whole page for a small window
+  // // like "Past week", so we read the total count from page 1 before asking.
+  // private fetchPool(options: SearchGamesOptions): Observable<RawgGame[]> {
+  //   const page = (n: number) => this.rawg.searchGames('', { ...options, page: n, pageSize: POOL_PAGE_SIZE });
+
+  //   return page(1).pipe(
+  //     switchMap((first) => {
+  //       const firstGames = first.body?.results ?? [];
+  //       const total = first.body?.count ?? 0;
+  //       const pages = Math.min(POOL_PAGES, Math.ceil(total / POOL_PAGE_SIZE));
+  //       if (pages <= 1) return of(firstGames);
+
+  //       const rest = Array.from({ length: pages - 1 }, (_, i) => page(i + 2));
+  //       return forkJoin(rest).pipe(
+  //         map((responses) => [...firstGames, ...responses.flatMap((r) => r.body?.results ?? [])]),
+  //       );
+  //     }),
+  //   );
+  // }
+
+  // Writes the filters into the URL, staying on the same route with new qurey 
+  // params means the browser history gets an entry per change, so the back
+  // button steps through the filters. The filters signal above then follows the URL.
+  private updateUrl(next: TopRatedFilterState): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: filtersToQuery(next) });
+  }
+
+  // normalizeFilters keeps the combo valid before it reaches the URL
   protected onFiltersChange(patch: Partial<TopRatedFilterState>): void {
-    this.filters.update((f) => normalizeFilters({ ...f, ...patch }));
-    this.currentPage.set(1);
+    this.updateUrl(normalizeFilters({ ...this.filters(), ...patch }));
   }
 
   protected onPageChange(page: number): void {
@@ -163,8 +194,8 @@ export class TopRatedPage {
     this.attempt.update((n) => n + 1);
   }
 
+  // the default filters are an empty query string, so this goes back to plain /top-rated
   protected reset(): void {
-    this.filters.set(DEFAULT_FILTERS);
-    this.currentPage.set(1);
+    this.updateUrl(DEFAULT_FILTERS);
   }
 }
