@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GameFilter } from './game-filter';
+import { Profile } from './profile';
 
-describe('GameFilter', () => {
-  let component: GameFilter;
-  let fixture: ComponentFixture<GameFilter>;
+describe('Profile', () => {
+  let component: Profile;
+  let fixture: ComponentFixture<Profile>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GameFilter],
+      imports: [Profile],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(GameFilter);
+    fixture = TestBed.createComponent(Profile);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -28,7 +28,7 @@ export class AppNav {
 
     protected readonly topLinks: NavLink[] = [
         { label: 'Home', path: '/home'}, 
-        { label: 'Library', path: null },
+        { label: 'Library', path: '/library' },
     ];
 
     protected readonly groups: NavGroup[] = [
@@ -43,8 +43,7 @@ export class AppNav {
     ];
 
     protected readonly accountLinks: NavLink[] = [
-        { label: 'My profile', path: null },
-        { label: 'My reviews', path: null },
+        { label: 'My profile', path: '/profile' }
     ];
 
     // Same list the top rated page uses for its genre filter, so the names and slugs always match.

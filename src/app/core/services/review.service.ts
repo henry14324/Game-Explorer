@@ -6,6 +6,7 @@ export interface Review {
     username: string; //username of user that reviewed game. with gameId, composite key
     review: string;
     rating: number; //stars out of five
+    gameName: string;
 }
 
 const sameUser = (a: string, b: string) => a.trim() === b.trim();
@@ -28,6 +29,13 @@ export class ReviewService {
 
     getReviewsByGame(gameId: number): Review[] {
         return this._reviews().filter((r) => r.gameId === gameId);
+    }
+
+    renameUser(oldName: string, newName: string): boolean {
+        const next = this._reviews().map((r) =>
+            sameUser(r.username, oldName) ? { ...r, username: newName.trim() } : r,
+        );
+        return this.save(next);
     }
 
     getReview(username: string, gameId: number): Review | null {
@@ -58,6 +66,7 @@ export class ReviewService {
         username: r.username.trim(),
         review: r.review.trim(),
         rating: Math.min(5, Math.max(0, Number(r.rating) || 0)),
+        gameName: r.gameName.trim()
         };
     }
 

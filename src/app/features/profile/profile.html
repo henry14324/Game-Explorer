@@ -1,0 +1,235 @@
+<section class="mx-auto w-full max-w-[1440px] space-y-8 px-4 py-7 sm:px-6 lg:px-8">
+  @if (user(); as currentUser) {
+    <div class="space-y-6 rounded-xl border border-bg-300 bg-bg-100 p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl font-bold text-text-100 sm:text-3xl">
+            {{ fullName() }}
+          </h1>
+          <p class="mt-1 text-sm text-text-200">@{{ currentUser.username }}</p>
+        </div>
+
+        @if (!isEditing()) {
+          <button
+            type="button"
+            class="btn-outline text-sm"
+            (click)="startEditing()"
+          >
+            Edit Profile
+          </button>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div
+          role="alert"
+          class="rounded-md border border-accent-100 bg-bg-200/60 px-4 py-2.5 text-sm text-accent-100"
+        >
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (isEditing()) {
+        <form
+          [formGroup]="profileForm"
+          (ngSubmit)="saveProfile()"
+          class="grid grid-cols-1 gap-4 rounded-lg border border-bg-300 bg-bg-200/40 p-4 sm:grid-cols-2"
+        >
+          <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            <label for="profile-firstname">First Name</label>
+            <input
+              id="profile-firstname"
+              type="text"
+              formControlName="firstname"
+              class="field-control text-sm"
+            />
+            @if (profileForm.controls.firstname.touched && profileForm.controls.firstname.hasError('required')) {
+              <span class="text-xs text-accent-100">First name is required.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            <label for="profile-lastname">Last Name</label>
+            <input
+              id="profile-lastname"
+              type="text"
+              formControlName="lastname"
+              class="field-control text-sm"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            <label for="profile-username">Username</label>
+            <input
+              id="profile-username"
+              type="text"
+              formControlName="username"
+              class="field-control text-sm"
+            />
+            @if (profileForm.controls.username.touched && profileForm.controls.username.hasError('required')) {
+              <span class="text-xs text-accent-100">Username is required.</span>
+            }
+            @if (profileForm.controls.username.touched && profileForm.controls.username.hasError('usernameTaken')) {
+              <span class="text-xs text-accent-100">That username is already taken.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            <label for="profile-current-password">Current Password</label>
+            <div class="relative">
+              <input
+                id="profile-current-password"
+                [type]="isPasswordVisible('currentPassword') ? 'text' : 'password'"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+                placeholder="Required to save changes"
+                class="field-control w-full pr-10 text-sm"
+              />
+              <button
+                type="button"
+                (click)="togglePassword('currentPassword')"
+                [attr.aria-label]="isPasswordVisible('currentPassword') ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="isPasswordVisible('currentPassword')"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-text-200 hover:text-text-100"
+              >
+                @if (isPasswordVisible('currentPassword')) {
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 2L22 22" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                } @else {
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 12C1 12 5 20 12 20C19 20 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (profileForm.controls.currentPassword.touched && profileForm.controls.currentPassword.hasError('required')) {
+              <span class="text-xs text-accent-100">Current password is required.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            <label for="profile-new-password">New Password</label>
+            <div class="relative">
+              <input
+                id="profile-new-password"
+                [type]="isPasswordVisible('password') ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="Leave blank to keep current password"
+                class="field-control w-full pr-10 text-sm"
+              />
+              <button
+                type="button"
+                (click)="togglePassword('password')"
+                [attr.aria-label]="isPasswordVisible('password') ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="isPasswordVisible('password')"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-text-200 hover:text-text-100"
+              >
+                @if (isPasswordVisible('password')) {
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 2L22 22" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                } @else {
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 12C1 12 5 20 12 20C19 20 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (profileForm.controls.password.touched && profileForm.controls.password.hasError('minlength')) {
+              <span class="text-xs text-accent-100">New password must be at least 8 characters.</span>
+            }
+          </div>
+
+          <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
+            <label for="profile-retype-password">Retype New Password</label>
+            <div class="relative">
+              <input
+                id="profile-retype-password"
+                [type]="isPasswordVisible('retypepass') ? 'text' : 'password'"
+                formControlName="retypepass"
+                autocomplete="new-password"
+                placeholder="Repeat new password"
+                class="field-control w-full pr-10 text-sm"
+              />
+              <button
+                type="button"
+                (click)="togglePassword('retypepass')"
+                [attr.aria-label]="isPasswordVisible('retypepass') ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="isPasswordVisible('retypepass')"
+                class="absolute inset-y-0 right-0 flex items-center px-3 text-text-200 hover:text-text-100"
+              >
+                @if (isPasswordVisible('retypepass')) {
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 2L22 22" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                } @else {
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 12C1 12 5 20 12 20C19 20 23 12 23 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (
+              (profileForm.controls.retypepass.touched || profileForm.controls.password.touched) &&
+              profileForm.hasError('passwordMismatch')
+            ) {
+              <span class="text-xs text-accent-100">Passwords do not match.</span>
+            }
+          </div>
+
+          <div class="flex justify-end gap-2 sm:col-span-2">
+            <button
+              type="button"
+              class="btn-outline text-sm"
+              [disabled]="isSaving()"
+              (click)="cancelEditing()"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn-primary text-sm"
+              [disabled]="isSaving() || profileForm.invalid"
+            >
+              {{ isSaving() ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      }
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        @for (col of collections(); track col.name) {
+          <a
+            [routerLink]="['/library']"
+            [queryParams]="{collection: col.name}"
+            class="block rounded-lg border border-bg-300 bg-bg-200/40 p-4 transition-colors hover:border-primary-100/50 hover:bg-bg-200/70"
+          >
+            <p class="truncate text-xs font-medium text-text-200">{{ col.name }}</p>
+            <p class="mt-1 font-display text-2xl font-bold text-text-100">
+              {{ col.game_ids.length }}
+            </p>
+          </a>
+        }
+      </div>
+    </div>
+
+    <app-game-review-container
+      class="block w-full border-t border-bg-300 pt-8"
+      mode="USER_MODE"
+    />
+  }
+</section>

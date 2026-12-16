@@ -1,9 +1,10 @@
 <div
-  class="flex flex-wrap items-end gap-3 rounded-lg border border-bg-300 bg-bg-100 p-4"
+  class="rounded-lg border border-bg-300 bg-bg-100 p-4"
+  [class]="vertical() ? 'flex flex-col gap-4' : 'flex flex-wrap items-end gap-3'"
   role="region"
   aria-label="Filter games"
 >
-  <div class="min-w-36 flex-1">
+  <div [class]="vertical() ? '' : 'min-w-36 flex-1'">
     <label for="filter-year" class="mb-1 block text-xs font-medium text-text-200">
       Release Year
     </label>
@@ -20,7 +21,7 @@
     </select>
   </div>
 
-  <div class="min-w-40 flex-1">
+  <div [class]="vertical() ? '' : 'min-w-40 flex-1'">
     <label for="filter-genre" class="mb-1 block text-xs font-medium text-text-200">
       Genre
     </label>
@@ -37,7 +38,7 @@
     </select>
   </div>
 
-  <div class="min-w-40 flex-1">
+  <div [class]="vertical() ? '' : 'min-w-40 flex-1'">
     <label for="filter-platform" class="mb-1 block text-xs font-medium text-text-200">
       Platform
     </label>
@@ -57,6 +58,7 @@
   <button
     type="button"
     class="btn-outline py-1.5"
+    [class.w-full]="vertical()"
     (click)="resetFilters()"
   >
     Reset

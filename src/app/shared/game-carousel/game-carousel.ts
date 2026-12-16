@@ -17,11 +17,12 @@ export interface Shelf {
   host: { class: 'block', '(window:resize)': 'updateEdges()' },
 })
 export class GameCarousel {
-  readonly title = input.required<string>();
-  readonly link = input.required<string>();
+  readonly title = input('');
+  readonly link = input<string | null>(null);
   readonly games = input<RawgGame[]>([]);
   readonly status = input<ShelfStatus>('ready');
   readonly emptyText = input('Nothing to show yet.');
+  readonly bare = input(false);
 
   protected readonly skeletons = [1, 2, 3, 4, 5, 6];
   protected readonly atStart = signal(true);
