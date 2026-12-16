@@ -42,7 +42,7 @@ export class AppNav {
 
     protected readonly accountLinks: NavLink[] = [
         { label: 'My profile', path: '/profile' },
-        { label: 'My reviews', path: null },
+        //{ label: 'My reviews', path: null },
     ];
 
     protected readonly mobileOpen = signal(false);
