@@ -73,7 +73,7 @@ export class Landing {
 
   private fromApi(options: SearchGamesOptions): Signal<Shelf> {
     return toSignal(
-      this.api.searchGamesRanked('', { ...options, pageSize: SHELF_SIZE }, {limit: SHELF_SIZE, backfill: false}).pipe(
+      this.api.searchGamesRanked('', { ...options, pageSize: SHELF_SIZE }, {limit: SHELF_SIZE, backfill: true}).pipe(
         map((res): Shelf => ({ status: 'ready', games: res ?? [] })),
         catchError(() => of<Shelf>({ status: 'error', games: [] })),
       ),
