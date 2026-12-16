@@ -76,7 +76,7 @@ export class Auth {
     this.mode.set(mode);
   }
 
-   isPasswordVisible(id: string): boolean {
+  isPasswordVisible(id: string): boolean {
     return !!this.visiblePasswords()[id];
   }
 
@@ -87,6 +87,7 @@ export class Auth {
   private goAfterAuth() {
     const url = this.route.snapshot.queryParamMap.get('returnUrl');
     const safe = url && url.startsWith('/') && !url.startsWith('//') ? url : '/home'
+    console.log(safe);
     return this.router.navigateByUrl('safe', {replaceUrl: true});
   }
 
