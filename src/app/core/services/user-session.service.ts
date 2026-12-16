@@ -1,5 +1,6 @@
 import { Service, computed, inject, signal} from '@angular/core';
 import { AuthService, AuthResult, RegisterData  } from './auth.service';
+import { ReviewService } from './review.service';
 
 export interface GameCollection {
     name: string;
@@ -16,6 +17,15 @@ export interface Review {
     game_id: number; //id of reviewed game. max one review per game, so indexed by game_id.
     review: string;
     rating: number; //stars out of five
+}
+
+//for updating user profile
+export interface UpdatedUserProfile {
+    username?: string;
+    firstname?: string;
+    lastname?: string;
+    oldPassword?: string;
+    newPassword?: string;
 }
 
 interface UserData {
@@ -36,6 +46,7 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 @Service()
 export class UserSessionService {
     private auth = inject(AuthService);
+    private reviews = inject(ReviewService);
 
     private _user = signal<UserSession | null>(this.getUserSession());
     readonly user = this._user.asReadonly();
@@ -109,6 +120,55 @@ export class UserSessionService {
             }
         }
         return profile ?? null;
+    }
+
+    //Need to be worked on as well as potentially updating auth service???
+    async updateUserProfile(newProfile: UpdatedUserProfile): Promise<AuthResult> {
+        const current = this._user();
+        if (!current) return { ok: false, error: 'You need to be logged in.' };
+
+        const result = await this.auth.updateUser(current.username, newProfile);
+        if (!result.ok) return result;
+
+        const profile = this.auth.getProfile(newProfile.username?.trim() || current.username);
+        if (!profile) return { ok: false, error: 'Account not found.' };
+
+        // A rename must carry the user's collections and reviews along
+        if (profile.username !== current.username && !this.moveUserData(current.username, profile.username)) {
+            await this.auth.updateUser(profile.username, { username: current.username }); // roll the rename back
+            return { ok: false, error: 'Could not move your saved data to the new username.' };
+        }
+
+        try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
+        } catch {
+            // :P
+        }
+        this._user.set(profile);
+        this._data.set(this.loadData(profile));
+        return { ok: true };
+    }
+
+    private moveUserData(oldName: string, newName: string): boolean {
+        const oldKey = this.dataKey(oldName);
+        const newKey = this.dataKey(newName);
+        const keyChanged = oldKey !== newKey;
+
+        try {
+            if (keyChanged) {
+                const raw = localStorage.getItem(oldKey);
+                if (raw !== null) localStorage.setItem(newKey, raw); //duplicate user data into under new user key
+            }
+            if (!this.reviews.renameUser(oldName, newName)) throw new Error('reviews'); //migrate reviews under new username
+            if (keyChanged) localStorage.removeItem(oldKey); //delete old version
+            return true;
+        } catch {
+            if (keyChanged) {
+                //rollback
+                try { localStorage.removeItem(newKey) } catch { /* :P */} 
+            }
+            return false;
+        }
     }
 
     getUserCollections(): GameCollection[] {

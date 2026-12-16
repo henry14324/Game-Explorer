@@ -1,7 +1,7 @@
 import { Component, computed, signal, effect, inject, viewChild, ElementRef } from '@angular/core';
 import { RawgGameDetail } from '../../core/models/game-detail.model';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { GameFilterValues } from '../../core/models/filter.model';
 import { RawgGame } from '../../core/models/game.model';
@@ -24,9 +24,10 @@ interface Loaded {
 export class Library {
   private readonly lookup = inject(GameLookupService);
   private readonly session = inject(UserSessionService);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly filters = signal<GameFilterValues>({ releaseYear: '', genre: '', platformId: ''});
-  protected readonly selected = signal(''); //empty = all, otherwise name of a collection
+  protected readonly selected = signal(this.route.snapshot.queryParamMap.get('collection') ?? ''); //empty = all, otherwise name of a collection
   
   protected readonly favouritesName = FAVOURITES;
   protected readonly creating = signal(false);

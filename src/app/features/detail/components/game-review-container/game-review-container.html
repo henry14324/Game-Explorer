@@ -2,23 +2,25 @@
   <div class="flex items-center justify-between gap-3">
     <h2 class="m-0 font-display text-2xl font-bold text-text-100">Reviews</h2>
 
-    <button
-      type="button"
-      class="btn-primary text-sm"
-      [disabled]="!isLoggedIn()"
-      (click)="toggleWriteForm()"
-    >
-      {{ actionButtonLabel() }}
-    </button>
+    @if (mode() === 'GAME_MODE') {
+      <button
+        type="button"
+        class="btn-primary text-sm"
+        [disabled]="!isLoggedIn()"
+        (click)="toggleWriteForm()"
+      >
+        {{ actionButtonLabel() }}
+      </button>
+    }
   </div>
 
-  @if (!isLoggedIn()) {
+  @if (mode() === 'GAME_MODE' && !isLoggedIn()) {
     <p class="m-0 text-xs text-text-200">
       Sign in to write a review for this game.
     </p>
   }
 
-  @if (isWriting() && this.username; as username) {
+  @if (mode() === 'GAME_MODE' && isWriting() && this.username(); as username) {
     <form
       (submit)="submitReview($event)"
       class="flex flex-col gap-3 rounded-lg border border-bg-300 bg-bg-100 p-4"
@@ -73,12 +75,17 @@
   @if (reviews().length > 0) {
     <div class="flex flex-col gap-2.5">
       @for (item of reviews(); track item.username + '-' + item.gameId) {
-        <app-game-review [review]="item" />
+        <app-game-review
+          [review]="item"
+          [mode]="mode()"
+          [canDelete]="isLoggedIn() && item.username === this.username()"
+          (deleteClick)="deleteReview($event)"
+        />
       }
     </div>
   } @else {
     <p class="m-0 rounded-md border border-bg-300 bg-bg-100 px-4 py-3 text-sm text-text-200">
-      No reviews available for this game yet.
+      {{ mode() === 'USER_MODE' ? 'You have not written any reviews yet.' : 'No reviews available for this game yet.' }}
     </p>
   }
 </section>
