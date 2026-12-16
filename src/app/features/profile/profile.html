@@ -120,6 +120,7 @@
         @for (col of collections(); track col.name) {
           <a
             [routerLink]="['/library']"
+            [queryParams]="{collection: col.name}"
             class="block rounded-lg border border-bg-300 bg-bg-200/40 p-4 transition-colors hover:border-primary-100/50 hover:bg-bg-200/70"
         >
             <p class="truncate text-xs font-medium text-text-200">{{ col.name }}</p>

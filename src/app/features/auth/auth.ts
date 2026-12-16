@@ -16,11 +16,11 @@ type Mode = 'login' | 'register';
   
 })
 export class Auth {
-  private fb = inject(FormBuilder);
-  private auth = inject(AuthService);
-  private router = inject(Router);
-  private session = inject(UserSessionService);
-  private route = inject(ActivatedRoute);
+  private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly session = inject(UserSessionService);
+  private readonly route = inject(ActivatedRoute);
 
   protected mode = signal<Mode>('login');
   protected visiblePasswords = signal<Record<string, boolean>>({});

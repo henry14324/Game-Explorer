@@ -112,4 +112,5 @@ export class UserProfile {
     this.passwordDraft.set('');
     this.confirmPasswordDraft.set('');
   }
+
 }
