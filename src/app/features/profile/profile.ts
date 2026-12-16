@@ -13,7 +13,7 @@ import { passwordsMatch } from '../../shared/validators/password-match';
   styleUrl: './profile.css',
   templateUrl: './profile.html',
 })
-export class UserProfile {
+export class Profile {
   private readonly sessionService = inject(UserSessionService);
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
