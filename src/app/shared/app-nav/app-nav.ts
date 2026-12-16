@@ -43,7 +43,7 @@ export class AppNav {
     ];
 
     protected readonly accountLinks: NavLink[] = [
-        { label: 'My profile', path: '/profile' },
+        { label: 'My profile', path: '/profile' }
     ];
 
     // Same list the top rated page uses for its genre filter, so the names and slugs always match.
