@@ -3,6 +3,7 @@
     <h2 class="mb-3">
       @if (link()) {
         <a
+          [queryParams]="params()"
           [routerLink]="link()"
           class="group inline-flex items-center gap-1 rounded-md font-display text-2xl font-bold text-text-100 outline-none focus-visible:ring-2 focus-visible:ring-primary-100"
         >

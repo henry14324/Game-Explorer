@@ -1,5 +1,5 @@
 import { Component, ElementRef, effect, input, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { RawgGame } from '../../core/models/game.model';
 import { GameCard } from '../game-card/game-card';
 
@@ -19,6 +19,7 @@ export interface Shelf {
 export class GameCarousel {
   readonly title = input('');
   readonly link = input<string | null>(null);
+  readonly params = input<Params | null>(null);
   readonly games = input<RawgGame[]>([]);
   readonly status = input<ShelfStatus>('ready');
   readonly emptyText = input('Nothing to show yet.');

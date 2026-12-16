@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { passwordsMatch } from '../../shared/validators/password-match';
 
 @Component({
-  imports: [ReactiveFormsModule, GameReviewContainer, RouterLink],
+  imports: [ReactiveFormsModule, GameReviewContainer],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
