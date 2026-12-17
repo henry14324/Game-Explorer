@@ -70,6 +70,17 @@ ng test
 ```  
 
 ## User Stories
+### Landing Page:
+1. As a user, I want to search for games from a prominent search bar on the home page.
+2. As a user, I want to see a "Top of the month" row of recently released, popular games so that I can see what's trending.
+3. As a user, I want to see a "New releases" row so that I can find the latest games.
+4. As a user, I want my own library to appear on the home page so that I can get back to my games quickly.
+5. As a logged-out user, I want the library row to prompt me to log in so that I know how to start building a library.
+6. As a user, I want to click a row's heading to open its full page so that I can see more than the first few games.
+7. As a user, I want a game to display limited information until I hover or click to see more details.
+8. As a user, I want each row to show placeholders while loading, and a clear message if it fails or is empty, so that I always know what's happening.
+
+
 ### For the top rated page: 
  
 1. As a user, I should be able to filter the top rated games by past week, past month, past year, a specific year, or all time, using a dropdown. Picking a specific year also shows a Game of the Year banner with that year's top game.
@@ -89,11 +100,17 @@ should be able to go to other pages for rankings past 10, for example: page 1-> 
 1. As a user, I want to log into the application so that I can access protected features.
 2. As a user, I want to log out so that my session ends securely.
 3. As a user, I want my login state to persist while I continue using the application.
+As a new user, I want to be told right away if the username I picked is taken so that I can choose another before submitting.
+As a user, I want my password stored securely so that it can't be read from my browser.
+As a user, I want my favourites, collections, and reviews saved to my account so that they're still there after I log out and back in.
+As a user, I want to be taken back to the page I was trying to open after I log in so that I don't have to find it again.
+
 
 ### Navigation
 
 4. As a user, I want to navigate between pages without refreshing the browser.
 5. As a user, I want protected pages to require authentication before they can be viewed.
+
 
 ### External API
 
@@ -124,6 +141,22 @@ should be able to go to other pages for rankings past 10, for example: page 1-> 
 22. As a user, I want be able to update my profile information such as name, username, and password.
 23. As a user, I want be able to to navigate to the game detail page my review is for. 
 24. As a user, I want to be able to navigate to my library game collection by clicking on a specific collection on my profile. 
+As a user, I want to see my username and a log out option in the navigation when logged in, and a log in button when logged out, so that I always know my status.
+As a user, I want my library and login to stay in sync across browser tabs so that a change in one tab shows up in the others.
+As a user, I want my collections and reviews to stay with me when I change my username so that I don't lose anything.
+As a user, I want to be asked for my current password before I set a new one so that no one else can change it from my open session.
+
+### Library and Collections
+
+As a logged-in user, I want a Favourites row at the top of my library so that my best-loved games are always easy to find.
+As a logged-in user, I want to pick one of my collections (or "All") from a dropdown so that I can browse a single list at a time.
+As a logged-in user, I want to filter my library by release year, genre, and platform so that I can find a specific game in a large collection.
+As a logged-in user, I want to create a new collection from the library page so that I can organise my games without searching for a game first.
+As a logged-in user, I want an easy to understand message when my library is empty, or when a filter matches nothing, so that I know what to do next.
+As a logged-in user, I want to add a game to one of my collections from a menu so that I can organise games my own way.
+As a logged-in user, I want to see which collections already contain a game, and click one to remove it, so that I can manage collections from anywhere the game appears.
+As a logged-out user, I don't want to see favourite or collection buttons so that I'm not offered actions I can't use.
+
 
 ### User Experience
 
@@ -131,6 +164,8 @@ should be able to go to other pages for rankings past 10, for example: page 1-> 
 13. As a user, I want forms to validate my input before submission.
 14. As a user, I want the application to work across different screen sizes.
 15. As a user, I want meaningful error messages whenever something goes wrong.
+16. As a logged-in user, I want to mark a game as a favourite with a star so that I can find it again easily.
+
 
 ## Known Limitations
 
