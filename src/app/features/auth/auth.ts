@@ -90,7 +90,7 @@ export class Auth {
     const url = this.route.snapshot.queryParamMap.get('returnUrl');
     const safe = url && url.startsWith('/') && !url.startsWith('//') ? url : '/home'
     console.log(safe);
-    return this.router.navigateByUrl('safe', {replaceUrl: true});
+    return this.router.navigateByUrl(safe, {replaceUrl: true});
   }
 
   async submitLogin() {
