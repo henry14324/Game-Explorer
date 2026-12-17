@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, forkJoin, map, Observable, of, startWith, switchMap } from 'rxjs';
+import { catchError, filter, forkJoin, from, map, mergeMap, Observable, of, startWith, switchMap } from 'rxjs';
 import { RawgGame, RawgGenre, SearchGamesOptions } from '../../../../core/models/game.model';
 import { RawgApiService } from '../../../../core/services/rawg-api.service';
 import { GameRankCard } from '../../components/game-rank-card/game-rank-card';
@@ -30,6 +30,9 @@ type PageState =
   | { status: 'ready'; ranked: RawgGame[] };
 
 const LOADING: PageState = { status: 'loading' };
+
+// how many game detail requests (for the descriptions) can be in flight at once
+const DESCRIPTION_CONCURRENCY = 4;
 
 function friendlyError(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
@@ -107,12 +110,29 @@ export class TopRatedPage {
   // Rank of the first game on this page, so page 2 starts at 11 and not back at 1
   protected readonly startRank = computed(() => (this.currentPage() - 1) * PAGE_SIZE + 1);
 
+  // The list response has no descr., only the game details do, so tje descriptions are
+  // fetched for the games on screen and cached by id, which means going back to a page
+  // that was already seen costs no requests. A game whose request failed is cached as null,
+  // it card then simply shows no descr.
+  private readonly descriptions = signal<ReadonlyMap<number, string | null>>(new Map());
+
+  // the ids of the games on the current page
+  private readonly pageGameIds = computed<number[]>(() => {
+    const s = this.state();
+    if (s.status !== 'ready') return [];
+    const start = (this.currentPage() - 1) * PAGE_SIZE;
+    return s.ranked.slice(start, start + PAGE_SIZE).map((g) => g.id);
+  });
+
   // the componets never see the raw API shape, only RankedGame
   protected readonly visibleGames = computed<RankedGame[]>(() => {
     const s = this.state();
     if (s.status !== 'ready') return [];
     const start = (this.currentPage() - 1) * PAGE_SIZE;
-    return s.ranked.slice(start, start + PAGE_SIZE).map(toRankedGame);
+    const descriptions = this.descriptions();
+    return s.ranked
+      .slice(start, start + PAGE_SIZE)
+      .map((g) => toRankedGame(g, descriptions.get(g.id) ?? null));
   });
 
   // only the top MAX_RANKED are ever offered, see the note in top-rated-qurey.ts
@@ -146,6 +166,29 @@ export class TopRatedPage {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.currentPage.set(1));
+
+    // Loads the descriptions of the games on the current page that are not cached yet.
+    // switchMap drops the unfinished requests when the page changes, and mergeMap with a
+    // limit keeps it to a few requests at a time, each description shows up as soon as it arrives.
+    toObservable(this.pageGameIds)
+      .pipe(
+        map((ids) => ids.filter((id) => !this.descriptions().has(id))),
+        filter((ids) => ids.length > 0),
+        switchMap((ids) =>
+          from(ids).pipe(
+            mergeMap(
+              (id) =>
+                this.rawg.getGameDetails(id).pipe(
+                  map((res) => [id, res.body?.description_raw?.trim() || null] as const),
+                  catchError(() => of([id, null] as const)),
+                ),
+              DESCRIPTION_CONCURRENCY,
+            ),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe(([id, text]) => this.descriptions.update((prev) => new Map(prev).set(id, text)));
   }
 
   // // Fetches the candidate pool: page 1 first, then the remaining pages only if
