@@ -20,8 +20,8 @@ describe('Profile', () => {
     lastname: 'Lee',
   };
   const collections: GameCollection[] = [
-    { name: 'Favorites', gameIds: [7, 8] },
-    { name: 'Played', gameIds: [7] },
+    { name: 'Favorites', game_ids: [7, 8] },
+    { name: 'Played', game_ids: [7] },
   ];
   const review: Review = {
     gameId: 7,

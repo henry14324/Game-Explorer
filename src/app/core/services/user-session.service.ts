@@ -4,7 +4,7 @@ import { ReviewService } from './review.service';
 
 export interface GameCollection {
     name: string;
-    gameIds: number[];
+    game_ids: number[];
 }
 
 export interface UserSession {
@@ -14,11 +14,9 @@ export interface UserSession {
 }
 
 export interface Review {
-    gameId: number; //id of reviewed game.
-    username: string; //username of user that reviewed game. with gameId, composite key
+    game_id: number; //id of reviewed game. max one review per game, so indexed by game_id.
     review: string;
     rating: number; //stars out of five
-    gameName: string;
 }
 
 //for updating user profile
@@ -178,11 +176,11 @@ export class UserSessionService {
     }
 
     getUserCollection(name: string): GameCollection {
-        return this._data().collections.find(c => sameName(c.name, name)) ?? { name: name.trim(), gameIds: [] }
+        return this._data().collections.find(c => sameName(c.name, name)) ?? { name: name.trim(), game_ids: [] }
     }
 
     updateUserCollection(list: GameCollection): boolean {
-        const clean: GameCollection = { name: list.name.trim(), gameIds: [...new Set(list.gameIds)] };
+        const clean: GameCollection = { name: list.name.trim(), game_ids: [...new Set(list.game_ids)] };
         if (!clean.name) return false;
 
         const { collections } = this._data();

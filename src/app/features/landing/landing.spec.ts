@@ -115,7 +115,7 @@ describe('Landing', () => {
 
   it('lists saved games in the library carousel, newest first', async () => {
     loggedIn.set(true);
-    collections.set([{ name: 'Played', gameIds: [1, 2] },{ name: 'Favourites', gameIds: [3, 4] }]);
+    collections.set([{ name: 'Played', game_ids: [1, 2] },{ name: 'Favourites', game_ids: [3, 4] }]);
     await render();
 
     expect(lookup.get).toHaveBeenCalledWith(1);
