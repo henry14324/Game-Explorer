@@ -12,8 +12,8 @@ import {
   yearOptions,
 } from './top-rated-query';
 
-// Today is pinned to 2026-06-15 so every date window below is predictable.
-// Only Date is faked, so nothing else in the test run is affected.
+// Today is pinned to 2026-06-15 so every date window below is predictable
+// And only Date is faked, so nothing else in the test run is affected.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(2026, 5, 15, 12, 0, 0));
