@@ -26,6 +26,8 @@ The purpose of the application is to provide users with a web application that a
 - Node.js + npm
 - Git
 - GitHub
+- Tailwind
+- Vitest test runner
 
 ## Project Architecture
 
@@ -133,6 +135,11 @@ should be able to go to other pages for rankings past 10, for example: page 1-> 
 15. As a user, I want meaningful error messages whenever something goes wrong.
 
 ## Known Limitations
+The known limitation of the RAWG API is the way it counts ratings for the highest rated games. RAWG sorts by a game's plain average rating, so an unknown game with only a handful of votes can easily outrank a well known game with thousands of ratings and a slightly lower average. A single 5.0 from three players would beat a 4.6 from several thousand, which makes the "top rated" list unfair and not very useful.
+
+To keep the rankings fair, I weighted the ratings using the same idea as IMDb's formula for its Top 250 movies and adapted it for games. The score pulls each game's rating toward the average rating of all the games in the pool, and the fewer votes a game has, the stronger that pull. A game only keeps a high score if many players agree on it. The number of votes needed before a game's own rating counts more than the pool average is based on the median vote count of the pool, so it adjusts itself. A pool of famous games asks for many votes, and a pool of last week's releases asks for few. Games with no ratings are left out because they can't be "top rated". A link explaining the formula is included in the codebase.
+
+Here is the formula: score = (votes × rating + m × poolAverage) / (votes + m)
 
 ## Development server
 
