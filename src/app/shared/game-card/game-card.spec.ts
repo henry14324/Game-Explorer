@@ -16,6 +16,6 @@ describe('GameCard', () => {
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(component.game()).toBeTruthy();
   });
 });

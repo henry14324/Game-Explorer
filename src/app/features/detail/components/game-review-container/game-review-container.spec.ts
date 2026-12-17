@@ -18,7 +18,7 @@ describe('GameReviewContainer', () => {
   const session = {
     isLoggedIn: signal(false),
     user: signal<{ username: string; firstname: string; lastname: string } | null>(null),
-    getUserFavourites: () => ({ name: 'Favourites', game_ids: [] }),
+    getUserFavourites: () => ({ name: 'Favourites', gameIds: [] }),
     getUserCollections: () => [],
   };
   const reviewService = {
