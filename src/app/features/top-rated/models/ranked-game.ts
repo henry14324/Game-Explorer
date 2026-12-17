@@ -11,11 +11,12 @@ export interface RankedGame {
   rating: number;
   ratingsCount: number;
   metacritic: number | null;
+  description: string | null; 
 }
 
 // the single place where RAWG's field names (name, background_image, ratings_count, ...) are
 // translated into what the components use, if the api shape changes, this the only fun to touch
-export function toRankedGame(g: RawgGame): RankedGame {
+export function toRankedGame(g: RawgGame, description: string | null = null): RankedGame {
   // Prefer platform families so the chips stay short (PC, PlayStation, Xbox,
   // Nintendo). Fall back to specific platforms if the families are missing.
   const platformRefs = g.parent_platforms?.length ? g.parent_platforms : (g.platforms ?? []);
@@ -30,5 +31,6 @@ export function toRankedGame(g: RawgGame): RankedGame {
     rating: g.rating,
     ratingsCount: g.ratings_count ?? 0,
     metacritic: g.metacritic,
+    description,
   }
 }
