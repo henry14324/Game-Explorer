@@ -85,64 +85,64 @@ describe('UserSessionService', () => {
     beforeEach(() => signUp());
 
     it('returns an empty collection for an unknown name', () => {
-      expect(session.getUserCollection('Backlog')).toEqual({ name: 'Backlog', gameIds: [] });
+      expect(session.getUserCollection('Backlog')).toEqual({ name: 'Backlog', game_ids: [] });
       expect(session.getUserCollections()).toEqual([]);
     });
 
     it('creates a collection and removes duplicate ids', () => {
-      expect(session.updateUserCollection({ name: ' Backlog ', gameIds: [1, 2, 2, 1] })).toBe(true);
-      expect(session.getUserCollection('Backlog').gameIds).toEqual([1, 2]);
+      expect(session.updateUserCollection({ name: ' Backlog ', game_ids: [1, 2, 2, 1] })).toBe(true);
+      expect(session.getUserCollection('Backlog').game_ids).toEqual([1, 2]);
     });
 
     it('replaces a collection whatever the casing', () => {
-      session.updateUserCollection({ name: 'Backlog', gameIds: [1] });
-      session.updateUserCollection({ name: 'BACKLOG', gameIds: [1, 2] });
+      session.updateUserCollection({ name: 'Backlog', game_ids: [1] });
+      session.updateUserCollection({ name: 'BACKLOG', game_ids: [1, 2] });
       expect(session.getUserCollections()).toHaveLength(1);
-      expect(session.getUserCollection('backlog').gameIds).toEqual([1, 2]);
+      expect(session.getUserCollection('backlog').game_ids).toEqual([1, 2]);
     });
 
     it('rejects a blank name', () => {
-      expect(session.updateUserCollection({ name: '   ', gameIds: [1] })).toBe(false);
+      expect(session.updateUserCollection({ name: '   ', game_ids: [1] })).toBe(false);
       expect(session.getUserCollections()).toEqual([]);
     });
 
     it('stores favourites as a collection with the reserved name', () => {
-      session.updateUserFavourites({ name: 'whatever', gameIds: [3] });
-      expect(session.getUserFavourites()).toEqual({ name: FAVOURITES, gameIds: [3] });
-      expect(session.getUserCollection(FAVOURITES).gameIds).toEqual([3]);
+      session.updateUserFavourites({ name: 'whatever', game_ids: [3] });
+      expect(session.getUserFavourites()).toEqual({ name: FAVOURITES, game_ids: [3] });
+      expect(session.getUserCollection(FAVOURITES).game_ids).toEqual([3]);
     });
 
     it('deletes a collection', () => {
-      session.updateUserCollection({ name: 'Backlog', gameIds: [1] });
-      session.updateUserCollection({ name: 'Co-op', gameIds: [2] });
+      session.updateUserCollection({ name: 'Backlog', game_ids: [1] });
+      session.updateUserCollection({ name: 'Co-op', game_ids: [2] });
       expect(session.deleteUserCollection('backlog')).toBe(true);
       expect(session.getUserCollections().map((c) => c.name)).toEqual(['Co-op']);
     });
 
     it('keeps each user collection private', async () => {
-      session.updateUserCollection({ name: 'Backlog', gameIds: [1] });
+      session.updateUserCollection({ name: 'Backlog', game_ids: [1] });
       session.endSession();
       await signUp('bob');
       expect(session.getUserCollections()).toEqual([]);
     });
 
     it('brings collections back after logging out and in', async () => {
-      session.updateUserCollection({ name: 'Backlog', gameIds: [1] });
+      session.updateUserCollection({ name: 'Backlog', game_ids: [1] });
       session.endSession();
       await session.login('alice', 'password1');
-      expect(session.getUserCollection('Backlog').gameIds).toEqual([1]);
+      expect(session.getUserCollection('Backlog').game_ids).toEqual([1]);
     });
 
     it('keeps collections across a reload', () => {
-      session.updateUserCollection({ name: 'Backlog', gameIds: [1] });
+      session.updateUserCollection({ name: 'Backlog', game_ids: [1] });
       reload();
       expect(session.user()?.username).toBe('alice');
-      expect(session.getUserCollection('Backlog').gameIds).toEqual([1]);
+      expect(session.getUserCollection('Backlog').game_ids).toEqual([1]);
     });
 
     it('refuses to save when logged out', () => {
       session.endSession();
-      expect(session.updateUserCollection({ name: 'Backlog', gameIds: [1] })).toBe(false);
+      expect(session.updateUserCollection({ name: 'Backlog', game_ids: [1] })).toBe(false);
       expect(session.getUserCollections()).toEqual([]);
     });
 
@@ -150,7 +150,7 @@ describe('UserSessionService', () => {
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('full');
       });
-      expect(session.updateUserCollection({ name: 'Backlog', gameIds: [1] })).toBe(false);
+      expect(session.updateUserCollection({ name: 'Backlog', game_ids: [1] })).toBe(false);
       expect(session.getUserCollections()).toEqual([]);
     });
   });
@@ -170,13 +170,13 @@ describe('UserSessionService', () => {
     });
 
     it('carries collections and reviews over to a new username', async () => {
-      session.updateUserCollection({ name: 'Backlog', gameIds: [5] });
+      session.updateUserCollection({ name: 'Backlog', game_ids: [5] });
       TestBed.inject(ReviewService).updateReview({ gameId: 5, gameName: 'thing' , username: 'alice', review: 'Fun', rating: 4 });
 
       expect((await session.updateUserProfile({ username: 'alicia' })).ok).toBe(true);
 
       expect(session.user()?.username).toBe('alicia');
-      expect(session.getUserCollection('Backlog').gameIds).toEqual([5]);
+      expect(session.getUserCollection('Backlog').game_ids).toEqual([5]);
       const reviews = TestBed.inject(ReviewService);
       expect(reviews.getReview('alicia', 5)?.review).toBe('Fun');
       expect(reviews.getReview('alice', 5)).toBeNull();
@@ -184,7 +184,7 @@ describe('UserSessionService', () => {
       session.endSession();
       expect((await session.login('alice', 'password1')).ok).toBe(false);
       expect((await session.login('alicia', 'password1')).ok).toBe(true);
-      expect(session.getUserCollection('Backlog').gameIds).toEqual([5]);
+      expect(session.getUserCollection('Backlog').game_ids).toEqual([5]);
     });
 
     it('rejects a username that is taken and changes nothing', async () => {

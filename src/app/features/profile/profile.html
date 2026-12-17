@@ -110,6 +110,7 @@
             @if (profileForm.controls.currentPassword.touched && profileForm.controls.currentPassword.hasError('required')) {
               <span class="text-xs text-accent-100">Current password is required.</span>
             }
+            
           </div>
 
           <div class="flex flex-col gap-1 text-xs font-medium text-text-100">
@@ -147,6 +148,9 @@
             </div>
             @if (profileForm.controls.password.touched && profileForm.controls.password.hasError('minlength')) {
               <span class="text-xs text-accent-100">New password must be at least 8 characters.</span>
+            }
+            @if (profileForm.controls.currentPassword.touched && profileForm.controls.password.hasError('noWhitespace')) {
+              <span class="text-xs text-accent-100">Password cannot include whitespace characters.</span>
             }
           </div>
 
@@ -220,7 +224,7 @@
           >
             <p class="truncate text-xs font-medium text-text-200">{{ col.name }}</p>
             <p class="mt-1 font-display text-2xl font-bold text-text-100">
-              {{ col.gameIds.length }}
+              {{ col.game_ids.length }}
             </p>
           </a>
         }

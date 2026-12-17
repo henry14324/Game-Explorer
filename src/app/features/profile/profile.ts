@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { usernameAvailable } from '../../shared/validators/username-available';
 import { AuthService } from '../../core/services/auth.service';
 import { passwordsMatch } from '../../shared/validators/password-match';
+import { passwordExcludesWhitespace } from '../../shared/validators/password-whitespace';
 
 @Component({
   imports: [RouterLink, ReactiveFormsModule, GameReviewContainer],
@@ -50,7 +51,7 @@ export class Profile {
       firstname: ['', [Validators.required]],
       lastname: ['', []],
       currentPassword: ['', [Validators.required]],
-      password: ['', [Validators.minLength(8)]],
+      password: ['', [Validators.minLength(8), passwordExcludesWhitespace()]],
       retypepass: ['', []],
     },
     { validators: passwordsMatch },

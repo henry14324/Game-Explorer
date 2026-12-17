@@ -9,7 +9,6 @@ import { RawgApiService } from '../../core/services/rawg-api.service';
 import { SearchQuery } from '../../core/services/search-query';
 import { GameCollection, UserSessionService } from '../../core/services/user-session.service';
 import { Landing } from './landing';
-import { PAGE_SIZE } from '../top-rated/models/top-rated-query';
 
 const page = (games: RawgGame[]) => {games};
 const game = (id: number, name: string) =>
@@ -115,7 +114,7 @@ describe('Landing', () => {
 
   it('lists saved games in the library carousel, newest first', async () => {
     loggedIn.set(true);
-    collections.set([{ name: 'Played', gameIds: [1, 2] },{ name: 'Favourites', gameIds: [3, 4] }]);
+    collections.set([{ name: 'Played', game_ids: [1, 2] },{ name: 'Favourites', game_ids: [3, 4] }]);
     await render();
 
     expect(lookup.get).toHaveBeenCalledWith(1);

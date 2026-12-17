@@ -37,7 +37,7 @@ export class Library {
 
   //entire library - any game added to any collection
   protected readonly allIds = computed(() => [
-    ...new Set(this.session.getUserCollections().flatMap((c) => c.gameIds)),
+    ...new Set(this.session.getUserCollections().flatMap((c) => c.game_ids)),
   ]);
 
   constructor() {
@@ -76,7 +76,7 @@ export class Library {
           : 'You already have a collection with that name.',
       );
     }
-    if (!this.session.updateUserCollection({ name, gameIds: [] })) {
+    if (!this.session.updateUserCollection({ name, game_ids: [] })) {
       return void this.createError.set("Couldn't save the collection.");
     }
     this.selected.set(name); // jump straight to the new collection
@@ -85,14 +85,14 @@ export class Library {
 
   protected removeFromCollection(name: string, gameId: number): void {
     const c = this.session.getUserCollection(name);
-    this.session.updateUserCollection({ ...c, gameIds: c.gameIds.filter((id) => id !== gameId) });
+    this.session.updateUserCollection({ ...c, game_ids: c.game_ids.filter((id) => id !== gameId) });
   }
 
   protected readonly status = computed(() => this.loaded().status);
   private readonly byId = computed(() => new Map(this.loaded().games.map((g) => [g.id, g] as const)));
 
   protected readonly favourites = computed(() => 
-    this.gamesFor(this.session.getUserFavourites().gameIds)
+    this.gamesFor(this.session.getUserFavourites().game_ids)
   )
 
   protected readonly collectionNames = computed(() => [
@@ -107,7 +107,7 @@ export class Library {
 
   protected readonly shown = computed(() => {
     const sel = this.selected();
-    const ids = sel === '' ? this.allIds() : this.session.getUserCollection(sel).gameIds;
+    const ids = sel === '' ? this.allIds() : this.session.getUserCollection(sel).game_ids;
     const f = this.filters();
     return this.gamesFor(ids).filter((g) => this.matches(g, f));
   });
