@@ -5,6 +5,7 @@ import { passwordsMatch } from '../../shared/validators/password-match';
 import { usernameAvailable } from '../../shared/validators/username-available';
 import { AuthService } from '../../core/services/auth.service';
 import { UserSessionService } from '../../core/services/user-session.service';
+import { passwordExcludesWhitespace } from '../../shared/validators/password-whitespace';
 
 type Mode = 'login' | 'register';
 
@@ -37,7 +38,7 @@ export class Auth {
     username: ['', [Validators.required, usernameAvailable(name => this.auth.usernameTaken(name))]],
     firstname: ['', [Validators.required]],
     lastname: ['',[]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(8), passwordExcludesWhitespace()]],
     retypepass: ['', [Validators.required]]
     },
     {validators: passwordsMatch}
@@ -52,6 +53,7 @@ export class Auth {
     password: {
       required: 'Password is required.',
       minlength: 'Password must be at least 8 characters.',
+      noWhitespace: 'Password cannot include whitespace characters.'
     },
     retypepass: { required: 'Please confirm your password.' },
   };

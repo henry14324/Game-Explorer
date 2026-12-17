@@ -9,7 +9,6 @@ import { RawgApiService } from '../../core/services/rawg-api.service';
 import { SearchQuery } from '../../core/services/search-query';
 import { GameCollection, UserSessionService } from '../../core/services/user-session.service';
 import { Landing } from './landing';
-import { PAGE_SIZE } from '../top-rated/models/top-rated-query';
 
 const page = (games: RawgGame[]) => {games};
 const game = (id: number, name: string) =>
