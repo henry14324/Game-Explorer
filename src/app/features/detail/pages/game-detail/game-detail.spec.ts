@@ -54,7 +54,7 @@ describe('GameDetail', () => {
   const session = {
     isLoggedIn: () => false,
     user: () => null,
-    getUserFavourites: () => ({ name: 'Favourites', game_ids: [] }),
+    getUserFavourites: () => ({ name: 'Favourites', gameIds: [] }),
     getUserCollections: () => [],
   };
 

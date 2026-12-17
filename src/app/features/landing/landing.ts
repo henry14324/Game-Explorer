@@ -36,7 +36,7 @@ export class Landing {
   protected readonly newReleases = this.fromApi({ dates: dateRange(30), ordering: '-released' });
 
   private readonly libraryIds = computed(() => {
-    const ids = this.session.getUserCollections().flatMap((c) => c.game_ids); //all games, all collections
+    const ids = this.session.getUserCollections().flatMap((c) => c.gameIds); //all games, all collections
     return [...new Set(ids)].reverse().slice(0, LIBRARY_SIZE);
   });
 
