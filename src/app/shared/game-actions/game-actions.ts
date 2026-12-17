@@ -22,26 +22,26 @@ export class GameActions {
   );
 
   protected readonly isFavourite = computed(() =>
-    this.session.getUserFavourites().game_ids.includes(this.gameId()),
+    this.session.getUserFavourites().gameIds.includes(this.gameId()),
   );
 
   protected has(collection: GameCollection): boolean {
-    return collection.game_ids.includes(this.gameId());
+    return collection.gameIds.includes(this.gameId());
   }
 
   protected toggleFavourite(): void {
     const fav = this.session.getUserFavourites();
     const id = this.gameId();
-    const ids = fav.game_ids.includes(id) ? fav.game_ids.filter((x) => x !== id) : [...fav.game_ids, id];
-    this.session.updateUserFavourites({ ...fav, game_ids: ids });
+    const ids = fav.gameIds.includes(id) ? fav.gameIds.filter((x) => x !== id) : [...fav.gameIds, id];
+    this.session.updateUserFavourites({ ...fav, gameIds: ids });
   }
 
   protected toggleIn(collection: GameCollection): void {
     const id = this.gameId();
     const ids = this.has(collection)
-      ? collection.game_ids.filter((x) => x !== id)
-      : [...collection.game_ids, id];
-    this.session.updateUserCollection({ ...collection, game_ids: ids });
+      ? collection.gameIds.filter((x) => x !== id)
+      : [...collection.gameIds, id];
+    this.session.updateUserCollection({ ...collection, gameIds: ids });
   }
 
   protected create(event: Event, input: HTMLInputElement): void {
@@ -50,8 +50,8 @@ export class GameActions {
     if (!name || name.toLowerCase() === FAVOURITES.toLowerCase()) return;
     const existing = this.session.getUserCollection(name); // empty if new
     const id = this.gameId();
-    if (!existing.game_ids.includes(id)) {
-      this.session.updateUserCollection({ ...existing, game_ids: [...existing.game_ids, id] });
+    if (!existing.gameIds.includes(id)) {
+      this.session.updateUserCollection({ ...existing, gameIds: [...existing.gameIds, id] });
     }
     input.value = '';
     this.closeMenu();
