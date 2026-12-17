@@ -32,6 +32,8 @@ The purpose of the application is to provide users with a web application that a
 ## Project Architecture
 This is a front-end application only, so all user and and review information is persisted through browser localStorage. Hashing is used for sensitive info, and shared services handle retrieving information both from the external API (rawg-api.service, game-lookup.service) and from localStorage tables (auth.service, review.service).
 
+All API calls and logic is done through a RAWG API service(rawg-api.service.ts) which is then injected into specific Angular component that would required an API to get the data it needs to populate its view. 
+
 ## API
 The RAWG API was used for all game related informations. More information about the API can be found in https://api.rawg.io/docs/.
 
