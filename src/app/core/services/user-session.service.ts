@@ -66,7 +66,7 @@ export class UserSessionService {
         const result = await this.auth.login(username, password);
         if (result.ok) {
             this.startSession(username);
-            console.log("new user session " + username);
+            //console.log("new user session " + username);
         }
         return result;
     }
@@ -83,10 +83,10 @@ export class UserSessionService {
             
         } catch {
             // :P
-            console.log("failed to remove SESSION_KEY in endSession()");
+            //console.log("failed to remove SESSION_KEY in endSession()");
         }
 
-        console.log("ended user session");
+        //console.log("ended user session");
         this._user.set(null);
         this._data.set(emptyData());
     }
@@ -98,7 +98,7 @@ export class UserSessionService {
             localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
         } catch {
             // :P
-            console.log("failed to add session in startSession()");
+            //console.log("failed to add session in startSession()");
         }
 
         this._user.set(profile);
@@ -116,7 +116,7 @@ export class UserSessionService {
                 localStorage.removeItem(SESSION_KEY);
             } catch {
                 // :P
-                console.log("failed to remove SESSION_KEY in getUserSession()");
+                //console.log("failed to remove SESSION_KEY in getUserSession()");
             }
         }
         return profile ?? null;
@@ -231,7 +231,7 @@ export class UserSessionService {
         try {
             localStorage.setItem(this.dataKey(user.username), JSON.stringify(next));
         } catch {
-            console.log("failed to save User data in saveData()");
+            //console.log("failed to save User data in saveData()");
             return false;
             // :P
         }

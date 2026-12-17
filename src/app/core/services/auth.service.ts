@@ -85,6 +85,9 @@ export class AuthService {
             if (changes.newPassword.length < 8) {
                 return { ok: false, error: 'New password must be at least 8 characters.' };
             }
+            if (/\s/.test(changes.newPassword)) {
+                return { ok: false, error: 'New password cannot inlcude whitespace characters.'}
+            }
             updated.passwordHash = await this.hashPassword(changes.newPassword); // hashed as typed
         }
 
