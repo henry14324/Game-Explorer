@@ -57,7 +57,7 @@ describe('SearchResult', () => {
           provide: UserSessionService,
           useValue: {
             isLoggedIn: () => false,
-            getUserFavourites: () => ({ name: 'Favourites', gameIds: [] }),
+            getUserFavourites: () => ({ name: 'Favourites', game_ids: [] }),
             getUserCollections: () => [],
           },
         },
